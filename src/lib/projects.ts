@@ -21,9 +21,19 @@ export function badgesFor(p: Project): Badge[] {
   const d = p.data;
   const out: Badge[] = [];
   if (d.play)
-    out.push({ label: 'Play in browser', href: d.play, live: true, icon: 'solar:gamepad-linear' });
+    out.push({
+      label: 'Play in browser',
+      href: `/projects/${p.id}/#demo`,
+      live: true,
+      icon: 'solar:gamepad-linear',
+    });
   if (d.live)
-    out.push({ label: 'Live demo', href: d.live, live: true, icon: 'solar:global-linear' });
+    out.push({
+      label: 'Live demo',
+      href: `/projects/${p.id}/#demo`,
+      live: true,
+      icon: 'solar:global-linear',
+    });
   if (mediaFor(p.id).videos.length)
     out.push({ label: 'Video', live: false, icon: 'solar:videocamera-record-linear' });
   if (d.repo && !d.repoPrivate)

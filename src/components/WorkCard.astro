@@ -47,7 +47,7 @@ const badges = badgesFor(project);
             <a
               class:list={['chip', { 'chip-live': b.live }]}
               href={b.href}
-              {...(b.href.startsWith('http') ? { rel: 'noopener' } : {})}
+              {...(b.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
             >
               <Icon name={b.icon} aria-hidden="true" />
               {b.label}

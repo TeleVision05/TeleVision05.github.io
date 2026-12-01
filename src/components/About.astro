@@ -12,17 +12,6 @@ import { skills } from '../data/site';
     </div>
   </div>
   <div class="grid">
-    <picture class="portrait" data-reveal>
-      <source srcset="/media/about/tarun.webp" type="image/webp" />
-      <img
-        src="/media/about/tarun.jpg"
-        alt="Tarun Vadapalli"
-        width="720"
-        height="720"
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
     <div class="text" data-reveal>
       <p>
         I'm a robotics engineering student at UC Riverside, graduating in 2028. I like work where
@@ -58,18 +47,9 @@ import { skills } from '../data/site';
   }
   .grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.6fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 5vw, 4rem);
     align-items: start;
-  }
-  .portrait img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius);
-    border: 1px solid var(--rule-strong);
   }
   .text p {
     font-size: clamp(1.02rem, 1.35vw, 1.15rem);
@@ -106,12 +86,6 @@ import { skills } from '../data/site';
     background: rgb(255 255 255 / 0.03);
   }
   @media (max-width: 760px) {
-    .grid {
-      grid-template-columns: 1fr;
-    }
-    .portrait img {
-      max-width: 16rem;
-    }
     .skills > div {
       grid-template-columns: 1fr;
       gap: 0.5rem;

@@ -8,7 +8,7 @@ const link = (hash: string) => (onHome ? hash : `/${hash}`);
 <header class="site-header">
   <div class="wrap bar">
     <a class="name" href="/">
-      <span class="mark" aria-hidden="true"></span>
+      <img class="avatar" src="/media/about/tarun-avatar.jpg" alt="" width="56" height="56" />
       {profile.name}
     </a>
     <nav aria-label="Main">
@@ -21,10 +21,16 @@ const link = (hash: string) => (onHome ? hash : `/${hash}`);
       <a class="opt" href={link('#about')}>
         About
       </a>
-      <a class="icon" href={profile.github} rel="me" aria-label="GitHub">
+      <a class="icon" href={profile.github} target="_blank" rel="noopener me" aria-label="GitHub">
         <Icon name="simple-icons:github" aria-hidden="true" />
       </a>
-      <a class="icon" href={profile.linkedin} rel="me" aria-label="LinkedIn">
+      <a
+        class="icon"
+        href={profile.linkedin}
+        target="_blank"
+        rel="noopener me"
+        aria-label="LinkedIn"
+      >
         <Icon name="simple-icons:linkedin" aria-hidden="true" />
       </a>
       <a class="contact" href={link('#contact')}>
@@ -67,12 +73,14 @@ const link = (hash: string) => (onHome ? hash : `/${hash}`);
     text-decoration: none;
     white-space: nowrap;
   }
-  .mark {
-    width: 0.7rem;
-    height: 0.7rem;
+  .avatar {
+    width: 2.3rem;
+    height: 2.3rem;
+    margin-left: -0.55rem;
     border-radius: 50%;
-    background: conic-gradient(var(--x), var(--y), var(--z), var(--w), var(--x));
-    box-shadow: 0 0 12px rgb(95 227 255 / 0.5);
+    object-fit: cover;
+    border: 1px solid var(--rule-strong);
+    box-shadow: 0 0 14px rgb(95 227 255 / 0.35);
   }
   nav {
     display: flex;

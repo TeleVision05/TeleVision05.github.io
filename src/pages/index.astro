@@ -11,14 +11,11 @@ const all = await allProjects();
 const featured = all.filter((p) => p.data.tier === 'featured');
 const more = all.filter((p) => p.data.tier === 'more');
 const archive = all.filter((p) => p.data.tier === 'archive');
-const demoCount = all.filter(
-  (p) => p.data.tier !== 'archive' && (p.data.play || p.data.live),
-).length;
 const [lead, ...others] = featured;
 ---
 
 <Base>
-  <Hero demoCount={demoCount} />
+  <Hero />
 
   <section id="work" class="work wrap" aria-labelledby="work-title" data-scene="1">
     <div class="section-head">
@@ -28,10 +25,6 @@ const [lead, ...others] = featured;
           Live project demos
         </h2>
       </div>
-      <p>
-        Each of these has a live demo or a recording. Hover a card to preview it, or open one for
-        the write-up, numbers and limits.
-      </p>
     </div>
     <div class="featured">
       {lead && <WorkCard project={lead} index={0} lead />}

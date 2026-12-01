@@ -60,7 +60,7 @@ const showRepo = d.repo && !d.repoPrivate;
           </a>
         )}
         {showRepo && (
-          <a class="btn btn-ghost" href={d.repo}>
+          <a class="btn btn-ghost" href={d.repo} target="_blank" rel="noopener">
             <Icon name="simple-icons:github" aria-hidden="true" /> View source
           </a>
         )}
@@ -81,6 +81,7 @@ const showRepo = d.repo && !d.repoPrivate;
           kind={d.play ? 'play' : 'live'}
           poster={poster}
           camera={project.id === 'lumina'}
+          warm={d.warm}
         />
       </section>
     )}

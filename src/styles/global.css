@@ -8,7 +8,7 @@
 @import '@fontsource/ibm-plex-mono/500.css';
 
 /*
- * Tokens. One dark theme: the particle field (src/scripts/backdrop.ts) glows additively,
+ * Tokens. One dark theme: the 3D robot scene (src/scripts/backdrop.ts) glows,
  * which only reads on a dark ground. Accents follow the robot-axis convention:
  * X red, Y green, Z blue, plus W violet for AI work.
  */
@@ -81,10 +81,10 @@ a {
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.9s ease;
 }
 .backdrop.ready {
-  opacity: 1;
+  opacity: var(--bd, 1);
 }
 /* A soft vignette keeps text legible over the brightest particles. */
 body::before {
@@ -265,6 +265,37 @@ a.chip-live:hover {
   z-index: 50;
   background: var(--panel-solid);
   padding: 0.5rem 0.75rem;
+}
+
+/* While the background arm is gripping, dragging should not select page text. */
+html.grabbing,
+html.grabbing * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Confirmation after copying an email address. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 60;
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--panel-solid);
+  border: 1px solid var(--rule-strong);
+  font-size: 0.9rem;
+  opacity: 0;
+  transform: translate(-50%, 0.75rem);
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 /* Long-form project text */

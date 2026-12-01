@@ -8,7 +8,7 @@ stack: ['TypeScript', 'Three.js', 'Vite', 'Vitest', 'Blender']
 repo: 'https://github.com/TeleVision05/apex-turismo'
 repoPrivate: false
 live: ''
-play: '/play/apex-turismo/'
+play: '/play/apex-turismo/index.html'
 tier: 'featured'
 order: 1
 ---

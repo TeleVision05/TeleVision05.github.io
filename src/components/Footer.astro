@@ -1,12 +1,15 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { profile } from '../data/site';
+import { profile, education } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer" id="contact" data-scene="0" data-focus="side">
   <div class="wrap">
     <div class="cta">
+      <p class="edu eyebrow">
+        {education.degree} · {education.school} · {education.when}
+      </p>
       <p class="eyebrow">Contact</p>
       <h2 class="display">Let's build something that moves.</h2>
       <p class="note">
@@ -18,10 +21,10 @@ const year = new Date().getFullYear();
           <Icon name="solar:letter-linear" aria-hidden="true" />
           {profile.email}
         </a>
-        <a class="btn" href={profile.linkedin} rel="me">
+        <a class="btn" href={profile.linkedin} target="_blank" rel="noopener me">
           <Icon name="simple-icons:linkedin" aria-hidden="true" /> LinkedIn
         </a>
-        <a class="btn" href={profile.github} rel="me">
+        <a class="btn" href={profile.github} target="_blank" rel="noopener me">
           <Icon name="simple-icons:github" aria-hidden="true" /> GitHub
         </a>
       </div>
@@ -30,30 +33,27 @@ const year = new Date().getFullYear();
       <span>
         © {year} {profile.name}
       </span>
-      <span>
-        Built with Astro, Three.js and GSAP. The background is about 20,000 points on the GPU.
-      </span>
     </p>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: clamp(6rem, 12vw, 10rem);
-    padding-block: clamp(4rem, 10vw, 8rem) 2rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-block: clamp(3rem, 6vw, 5rem) 2rem;
     border-top: 1px solid var(--rule);
     background: linear-gradient(180deg, rgb(6 8 12 / 0.2), rgb(6 8 12 / 0.75));
   }
   .cta {
     max-width: 44rem;
-    min-height: 50svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
   }
   h2 {
     font-size: clamp(2.8rem, 7vw, 5.6rem);
     margin: 0.75rem 0 1.25rem;
+  }
+  .edu {
+    margin: 0 0 1.5rem;
+    color: var(--cyan);
   }
   .note {
     max-width: 44ch;
@@ -74,7 +74,7 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    margin: 5rem 0 0;
+    margin: 4rem 0 0;
     padding-top: 1.5rem;
     border-top: 1px solid var(--rule);
     font-family: var(--mono);

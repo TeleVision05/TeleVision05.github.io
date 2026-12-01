@@ -1,5 +1,5 @@
 ---
-import { experience, education } from '../data/site';
+import { experience } from '../data/site';
 ---
 
 <section id="experience" class="experience wrap" aria-labelledby="exp-title" data-scene="3">
@@ -28,14 +28,6 @@ import { experience, education } from '../data/site';
         </div>
       </li>
     ))}
-    <li class="edu" data-reveal>
-      <p class="when">{education.when}</p>
-      <div>
-        <h3>
-          {education.degree} <span class="org">· {education.school}</span>
-        </h3>
-      </div>
-    </li>
   </ol>
 </section>
 

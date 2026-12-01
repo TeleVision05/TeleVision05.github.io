@@ -1,224 +1,199 @@
 /**
- * Site background: one GPU particle field that morphs between four shapes as the page
- * scrolls (sensor sphere, torus knot, terrain, double helix). The pointer is a force field
- * along its 3D ray, and a click sends a shockwave through the points.
+ * Site background, in two parts that hand over as you scroll.
  *
- * Sections choose the shape with data-scene="0..3"; data-focus="side" moves the field to
- * the right and brings it to full brightness (hero and footer). Under reduced motion it
- * draws one still frame; without WebGL the CSS gradient on <html> shows instead.
+ * Hero: a 3D pick-and-place robot arm you can play with. The arm follows the pointer
+ * (inverse kinematics, damped joints), holding the mouse button squeezes the gripper, and
+ * everything is solid: cubes have mass, friction and bounce, the arm's links and fingers
+ * push them, a held cube shoves others aside, and cubes stack and topple. R resets them.
+ *
+ * Below the hero: the robot sinks away and flowing contour lines (pattern-bg.ts) take over,
+ * reacting to the pointer and to clicks.
+ *
+ * Under reduced motion it draws still frames. Without WebGL the CSS gradient on <html>
+ * shows instead.
  */
 import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
+  ACESFilmicToneMapping,
   Color,
-  CustomBlending,
   Group,
-  OneFactor,
+  PCFSoftShadowMap,
   PerspectiveCamera,
-  Points,
+  Plane,
   Ray,
   Scene,
-  ShaderMaterial,
   Vector2,
   Vector3,
   WebGLRenderer,
+  type Material,
+  type Mesh,
 } from 'three';
 import { reducedMotion } from './motion';
-import { helix, rng, sphere, terrain, torusKnot } from './backdrop-shapes';
-import { dustFragment, dustVertex, fieldFragment, fieldVertex } from './backdrop-shaders';
+import { Arm } from './robot-arm';
+import { Cubes } from './robot-sim';
+import { PatternBg } from './pattern-bg';
+import { buildEnvironment, buildTipLight } from './robot-scene';
 
 const css = (name: string) =>
-  new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+  new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim()).getHex();
 
-function fieldGeometry(n: number) {
-  const rand = rng(7);
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(sphere(n, rand), 3));
-  g.setAttribute('aB', new BufferAttribute(torusKnot(n, rand), 3));
-  g.setAttribute('aC', new BufferAttribute(terrain(n, rand), 3));
-  g.setAttribute('aD', new BufferAttribute(helix(n, rand), 3));
-  const r = new Float32Array(n * 4);
-  for (let i = 0; i < r.length; i++) r[i] = rand();
-  g.setAttribute('aRand', new BufferAttribute(r, 4));
-  return g;
-}
-
-function dustGeometry(n: number) {
-  const rand = rng(21);
-  const pos = new Float32Array(n * 3);
-  const seed = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    pos.set([(rand() - 0.5) * 30, (rand() - 0.5) * 16, -rand() * 20 + 3], i * 3);
-    seed[i] = rand();
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(pos, 3));
-  g.setAttribute('aSeed', new BufferAttribute(seed, 1));
-  return g;
-}
-
-type Stop = { top: number; scene: number; side: boolean };
+type Stop = { top: number; side: boolean };
+type Pose = { x: number; y: number; scale: number };
 
 export function startBackdrop(canvas: HTMLCanvasElement) {
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({
-      canvas,
-      antialias: false,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   } catch {
     return; // No WebGL: the CSS gradient stays.
   }
-  const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
   const scene = new Scene();
-  const camera = new PerspectiveCamera(42, 1, 0.1, 60);
-  const group = new Group();
-  scene.add(group);
+  const camera = new PerspectiveCamera(42, 1, 0.1, 80);
+  const rig = new Group();
+  scene.add(rig);
 
-  const u = {
-    uTime: { value: 0 },
-    uMorph: { value: 0 },
-    uSize: { value: 30 },
-    uRayO: { value: new Vector3() },
-    uRayD: { value: new Vector3(0, 0, -1) },
-    uHover: { value: 0 },
-    uShockO: { value: new Vector3() },
-    uShockT: { value: -1 },
-    uCool: { value: css('--z') },
-    uBright: { value: css('--cyan') },
-    uSparkC: { value: css('--w') },
-    uHot: { value: css('--x') },
-    uAlpha: { value: 1 },
+  const colors = {
+    blue: css('--z'),
+    cyan: css('--cyan'),
+    violet: css('--w'),
+    red: css('--x'),
+    green: css('--y'),
   };
-  const fieldMat = new ShaderMaterial({
-    vertexShader: fieldVertex,
-    fragmentShader: fieldFragment,
-    uniforms: u,
-    transparent: true,
-    depthWrite: false,
-    blending: CustomBlending,
-    blendSrc: OneFactor,
-    blendDst: OneFactor,
-  });
-  const field = new Points(fieldGeometry(small ? 9000 : 20000), fieldMat);
-  field.frustumCulled = false;
-  group.add(field);
-
-  const dustU = {
-    uTime: u.uTime,
-    uSize: { value: 30 },
-    uColor: { value: css('--graphite') },
-    uAlpha: { value: 0.5 },
-  };
-  const dustMat = new ShaderMaterial({
-    vertexShader: dustVertex,
-    fragmentShader: dustFragment,
-    uniforms: dustU,
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-  });
-  const dust = new Points(dustGeometry(small ? 500 : 1100), dustMat);
-  dust.frustumCulled = false;
-  scene.add(dust);
+  const { env } = buildEnvironment({ line: colors.blue, key: 0xdfe8ff, rim: colors.violet });
+  const arm = new Arm({ body: 0x4a5b7a, accent: colors.cyan, finger: 0xcdd6e6 });
+  const cubes = new Cubes(
+    [colors.red, colors.green, colors.blue, colors.violet, colors.cyan],
+    arm,
+    rig,
+  );
+  const pattern = new PatternBg(colors.blue, colors.cyan, colors.violet);
+  scene.add(pattern.mesh);
+  const tipLight = buildTipLight(colors.cyan);
+  rig.add(env, arm.group, cubes.group, tipLight);
 
   // Layout state, eased every frame.
   let wide = true;
-  let sideX = 2.7;
-  let sideScale = 1;
   let stops: Stop[] = [];
+  const pose: Pose = { x: 0, y: 0, scale: 1 };
+  let poseTarget: Pose = { x: 0, y: 0, scale: 1 };
+  // 0 while the hero is on screen, 1 once the page has scrolled on to the content below.
+  let away = 0;
+
   const measure = () => {
     stops = [...document.querySelectorAll<HTMLElement>('[data-scene]')].map((el) => ({
       top: el.getBoundingClientRect().top + window.scrollY,
-      scene: Number(el.dataset.scene) || 0,
       side: el.dataset.focus === 'side',
     }));
   };
+  const current = () => {
+    const probe = window.scrollY + window.innerHeight * 0.45;
+    let s: Stop = { top: 0, side: true };
+    for (const stop of stops) if (stop.top <= probe) s = stop;
+    return s;
+  };
+  const layout = () => {
+    // Half the visible width at the plane the pointer moves in.
+    const half = Math.tan((camera.fov * Math.PI) / 360) * 10.5 * camera.aspect;
+    poseTarget = wide
+      ? { x: half * 0.46, y: 0, scale: Math.min(1, Math.max(0.5, (half * 0.5) / 3.1)) }
+      : { x: 0, y: 2.1, scale: 0.6 };
+  };
+  const snapPose = () => Object.assign(pose, poseTarget);
   const resize = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    renderer.setPixelRatio(dpr);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    pattern.resize(w, h);
     wide = w > 860;
-    // Half the visible width at the field's depth, so the side pose clears the hero copy.
-    const half = Math.tan((camera.fov * Math.PI) / 360) * 10 * camera.aspect;
-    sideX = half * 0.5;
-    sideScale = Math.min(1, (half * 0.5) / 3.4);
-    u.uSize.value = dpr * (wide ? 34 : 26) * Math.min(1.25, h / 800 + 0.2);
-    dustU.uSize.value = dpr * 30;
+    layout();
     measure();
   };
 
   const still = reducedMotion();
   const ndc = new Vector2(0, 0);
+  const plane = new Plane(new Vector3(0, 0, 1), 0);
   const ray = new Ray();
-  const tmp = new Vector3();
+  const hit = new Vector3();
+  const target = new Vector3(2, 1.2, 0.3);
   const look = { x: 0, y: 0 };
-  const pose = { x: 2.6, y: 0, scale: 1, alpha: 1, rot: 0 };
-  let hoverTarget = 0;
+  let pointerAt = -1e9; // when the pointer last moved, in seconds of scene time
+  let held = false;
+  let gripUntil = 0; // a quick click still closes the gripper for a moment
   let raf = 0;
   let last = performance.now();
+  let time = 0;
 
-  const target = () => {
-    const probe = window.scrollY + window.innerHeight * 0.45;
-    let s: Stop = { top: 0, scene: 0, side: true };
-    for (const stop of stops) if (stop.top <= probe) s = stop;
-    return s;
+  const aimAtPointer = () => {
+    camera.updateMatrixWorld();
+    rig.updateMatrixWorld();
+    ray.origin.setFromMatrixPosition(camera.matrixWorld);
+    hit.set(ndc.x, ndc.y, 0.5).unproject(camera);
+    ray.direction.copy(hit).sub(ray.origin).normalize();
+    plane.constant = -rig.position.z;
+    if (!ray.intersectPlane(plane, hit)) return;
+    rig.worldToLocal(hit);
+    target.set(hit.x, Math.min(Math.max(hit.y, 0.15), 4.6), hit.z);
+  };
+  // With no pointer activity the arm sweeps over its cubes on its own.
+  const wander = () => {
+    const t = time * 0.55;
+    target.set(
+      Math.sin(t) * 2.7,
+      1.1 + 0.8 * (1 + Math.sin(t * 1.7)),
+      0.2 + Math.sin(t * 0.8) * 0.5,
+    );
   };
 
-  const updateRay = () => {
-    camera.updateMatrixWorld();
-    ray.origin.setFromMatrixPosition(camera.matrixWorld);
-    tmp.set(ndc.x, ndc.y, 0.5).unproject(camera);
-    ray.direction.copy(tmp).sub(ray.origin).normalize();
-    u.uRayO.value.copy(ray.origin);
-    u.uRayD.value.copy(ray.direction);
+  /** How far the page has scrolled past the hero, 0 to 1. */
+  const awayGoal = () => {
+    const heroEnd = stops[1]?.top ?? window.innerHeight;
+    const t = Math.min(1, Math.max(0, (window.scrollY - heroEnd * 0.2) / (heroEnd * 0.55)));
+    return t * t * (3 - 2 * t);
   };
 
   const step = (dt: number) => {
-    const s = target();
-    const k = (rate: number) => 1 - Math.exp(-dt * rate);
-    u.uMorph.value += (s.scene - u.uMorph.value) * k(1.6);
-    const side = s.side && wide;
-    pose.x += ((side ? sideX : 0) - pose.x) * k(2.2);
-    // Narrow screens: the field floats above the hero copy instead of beside it.
-    const top = !wide && s.side;
-    pose.y += ((top ? 1.95 : 0) - pose.y) * k(2.2);
-    pose.scale += ((side ? sideScale : top ? 0.66 : wide ? 1.2 : 0.95) - pose.scale) * k(2.2);
-    pose.alpha += ((s.side ? 1 : wide ? 0.42 : 0.34) - pose.alpha) * k(2.2);
-    pose.rot += dt * 0.09;
-    look.x += (ndc.x - look.x) * k(2.5);
-    look.y += (ndc.y - look.y) * k(2.5);
-    u.uHover.value += (hoverTarget - u.uHover.value) * k(5);
-    if (u.uShockT.value >= 0) u.uShockT.value += dt;
-    if (u.uShockT.value > 3) u.uShockT.value = -1;
-  };
-
-  const render = () => {
-    group.position.set(pose.x, pose.y, 0);
-    group.scale.setScalar(pose.scale);
-    group.rotation.set(0.32 + look.y * 0.18, pose.rot + look.x * 0.35, 0.08);
-    camera.position.set(look.x * 0.5, look.y * 0.35, 10);
-    camera.lookAt(0, 0, 0);
-    dust.position.set(-look.x * 0.6, -look.y * 0.4, 0);
-    u.uAlpha.value = pose.alpha;
-    updateRay();
-    renderer.render(scene, camera);
+    const s = current();
+    const ease = 1 - Math.exp(-dt * 2.4);
+    pose.x += (poseTarget.x - pose.x) * ease;
+    pose.y += (poseTarget.y - pose.y) * ease;
+    pose.scale += (poseTarget.scale - pose.scale) * ease;
+    away += (awayGoal() - away) * (1 - Math.exp(-dt * 4));
+    const footer = s.side && s.top > 0;
+    const amount = away * (footer ? 0.95 : 0.7);
+    pattern.update(time, ndc, amount, window.scrollY / window.innerHeight, 1 + (1 - away) * 0.9);
+    const lookEase = 1 - Math.exp(-dt * 2.5);
+    look.x += (ndc.x - look.x) * lookEase;
+    look.y += (ndc.y - look.y) * lookEase;
+    // The robot scene sinks away as the pattern takes over.
+    rig.visible = away < 0.985;
+    rig.position.set(pose.x, pose.y - away * 8, 0);
+    rig.rotation.x = -away * 0.45;
+    rig.scale.setScalar(pose.scale);
+    camera.position.set(look.x * 0.6, 3.4 + look.y * 0.3, 10.5);
+    camera.lookAt(0, 1.4, 0);
+    if (!rig.visible) return;
+    if (time - pointerAt < 2.5) aimAtPointer();
+    else wander();
+    const closed = held || time < gripUntil;
+    arm.update(dt, target, closed, cubes.holdSize);
+    cubes.update(dt, arm, closed);
+    tipLight.position.copy(arm.tip);
   };
 
   const frame = (now: number) => {
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    u.uTime.value += dt;
+    time += dt;
     step(dt);
-    render();
+    renderer.render(scene, camera);
     if (!document.hidden) raf = requestAnimationFrame(frame);
   };
   const resume = () => {
@@ -226,20 +201,25 @@ export function startBackdrop(canvas: HTMLCanvasElement) {
     last = performance.now();
     raf = requestAnimationFrame(frame);
   };
+  // Reduced motion: let the scene settle for a moment off-screen, then draw it once.
+  const renderOnce = () => {
+    layout();
+    snapPose();
+    away = awayGoal();
+    for (let i = 0; i < 90; i++) {
+      time += 1 / 60;
+      step(1 / 60);
+    }
+    renderer.render(scene, camera);
+  };
 
   const ctl = new AbortController();
   const opts = { signal: ctl.signal, passive: true } as const;
   resize();
-  // Start in the pose of wherever the page was loaded, rather than morphing in from the top.
-  const s0 = target();
-  u.uMorph.value = s0.scene;
-  pose.x = s0.side && wide ? sideX : 0;
-  pose.scale = s0.side ? (wide ? sideScale : 0.66) : 1;
-  pose.y = s0.side && !wide ? 1.95 : 0;
-  pose.alpha = s0.side ? 1 : 0.5;
-  u.uTime.value = 4;
+  snapPose();
+  away = awayGoal();
 
-  window.addEventListener('resize', () => (resize(), still && render()), opts);
+  window.addEventListener('resize', () => (resize(), still && renderOnce()), opts);
   window.addEventListener('load', measure, opts);
   document.fonts?.ready.then(measure);
   new ResizeObserver(measure).observe(document.body);
@@ -258,64 +238,82 @@ export function startBackdrop(canvas: HTMLCanvasElement) {
     'webglcontextrestored',
     () => {
       canvas.classList.add('ready');
-      if (still) render();
+      if (still) renderOnce();
       else resume();
     },
     { signal: ctl.signal },
   );
-
   window.addEventListener(
     'pagehide',
     () => {
       ctl.abort();
       cancelAnimationFrame(raf);
-      field.geometry.dispose();
-      dust.geometry.dispose();
-      fieldMat.dispose();
-      dustMat.dispose();
+      scene.traverse((o) => {
+        const m = o as Mesh;
+        m.geometry?.dispose();
+        const mat = m.material as Material | Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
+        else mat?.dispose();
+      });
       renderer.dispose();
     },
     { once: true },
   );
 
   if (still) {
-    render();
+    renderOnce();
     canvas.classList.add('ready');
+    // No animation, but the picture still follows the scroll between the two backgrounds.
+    let queued = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          renderOnce();
+        });
+      },
+      opts,
+    );
     return;
   }
 
   const setPointer = (e: PointerEvent) => {
     ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    pointerAt = time;
   };
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      setPointer(e);
-      if (e.pointerType === 'mouse') hoverTarget = 1;
-    },
-    opts,
-  );
+  window.addEventListener('pointermove', setPointer, opts);
   window.addEventListener(
     'pointerdown',
     (e) => {
       setPointer(e);
-      if (e.pointerType !== 'mouse') hoverTarget = 1;
       const el = e.target as Element | null;
       if (el?.closest('a, button, input, textarea, select, summary, video, iframe, label')) return;
-      updateRay();
-      // The shock starts where the pointer ray passes closest to the field's centre.
-      ray.closestPointToPoint(group.position, u.uShockO.value);
-      u.uShockT.value = 0;
+      if (away > 0.3) pattern.ripple(ndc);
+      if (away > 0.5) return;
+      held = true;
+      gripUntil = time + 0.45;
+      document.documentElement.classList.add('grabbing');
     },
     opts,
   );
-  const release = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') hoverTarget = 0;
+  const release = () => {
+    held = false;
+    document.documentElement.classList.remove('grabbing');
   };
   window.addEventListener('pointerup', release, opts);
   window.addEventListener('pointercancel', release, opts);
-  document.documentElement.addEventListener('pointerleave', () => (hoverTarget = 0), opts);
-  window.addEventListener('blur', () => (hoverTarget = 0), opts);
+  window.addEventListener('blur', release, opts);
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key.toLowerCase() !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!(e.target as Element).closest('input, textarea, select')) cubes.reset();
+    },
+    { signal: ctl.signal },
+  );
   document.addEventListener('visibilitychange', resume, opts);
 
   raf = requestAnimationFrame(frame);

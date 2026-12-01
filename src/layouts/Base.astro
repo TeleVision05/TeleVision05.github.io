@@ -50,8 +50,12 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <Footer />
     <script>
       import { initReveals, initSmoothScroll } from '../scripts/motion';
+      import { initMailto } from '../scripts/mailto';
+      import { initExternalLinks } from '../scripts/links';
       initSmoothScroll();
       initReveals();
+      initMailto();
+      initExternalLinks();
 
       // The 3D background loads after the page is idle so it never delays the first paint.
       const canvas = document.querySelector<HTMLCanvasElement>('canvas.backdrop');

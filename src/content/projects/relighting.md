@@ -8,6 +8,7 @@ stack: ['JavaScript', 'WebGL2', 'GLSL', 'Python', 'NumPy', 'Playwright']
 repo: 'https://github.com/TeleVision05/Relighting'
 repoPrivate: false
 live: 'https://television05.github.io/Relighting/'
+warm: ['https://television05.github.io/Relighting/demo/buttons-demo.ply']
 play: ''
 tier: 'featured'
 order: 2

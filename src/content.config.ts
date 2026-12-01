@@ -15,6 +15,8 @@ const projects = defineCollection({
     repoPrivate: z.boolean().default(false),
     live: z.string().default(''),
     play: z.string().default(''),
+    /** Heavy files the demo fetches on start. They are prefetched so the embed opens faster. */
+    warm: z.array(z.string()).default([]),
     /** featured: big card on the home page; more: compact grid; archive: collapsed list. */
     tier: z.enum(['featured', 'more', 'archive']).default('more'),
     /** Not shown anywhere and no page built, e.g. a project that hasn't been built yet. */
