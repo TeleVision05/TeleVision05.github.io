@@ -3,18 +3,15 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import WorkCard from '../components/WorkCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import NowBuilding from '../components/NowBuilding.astro';
 import Experience from '../components/Experience.astro';
 import About from '../components/About.astro';
 import { allProjects } from '../lib/projects';
 
 const all = await allProjects();
-const current = all.find((p) => p.data.status === 'in progress');
-const rest = all.filter((p) => p !== current);
-const featured = rest.filter((p) => p.data.tier === 'featured');
-const more = rest.filter((p) => p.data.tier === 'more');
-const archive = rest.filter((p) => p.data.tier === 'archive');
-const demoCount = rest.filter(
+const featured = all.filter((p) => p.data.tier === 'featured');
+const more = all.filter((p) => p.data.tier === 'more');
+const archive = all.filter((p) => p.data.tier === 'archive');
+const demoCount = all.filter(
   (p) => p.data.tier !== 'archive' && (p.data.play || p.data.live),
 ).length;
 const [lead, ...others] = featured;
@@ -48,12 +45,10 @@ const [lead, ...others] = featured;
     </div>
   </section>
 
-  {current && <NowBuilding project={current} />}
-
   <section id="more" class="more wrap" aria-labelledby="more-title" data-scene="2">
     <div class="section-head">
       <div>
-        <p class="eyebrow">03 / More projects</p>
+        <p class="eyebrow">02 / More projects</p>
         <h2 id="more-title" class="display" data-split>
           Also built
         </h2>

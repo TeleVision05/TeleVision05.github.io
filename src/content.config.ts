@@ -17,6 +17,8 @@ const projects = defineCollection({
     play: z.string().default(''),
     /** featured: big card on the home page; more: compact grid; archive: collapsed list. */
     tier: z.enum(['featured', 'more', 'archive']).default('more'),
+    /** Not shown anywhere and no page built, e.g. a project that hasn't been built yet. */
+    hidden: z.boolean().default(false),
     order: z.number().default(100),
   }),
 });

@@ -10,6 +10,7 @@ repoPrivate: false
 live: ''
 play: ''
 tier: 'more'
+hidden: true
 order: 0
 ---
 

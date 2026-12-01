@@ -6,7 +6,7 @@ export type Project = CollectionEntry<'projects'>;
 
 /** Every project, featured first, then by each tier's own order. */
 export async function allProjects(): Promise<Project[]> {
-  return (await getCollection('projects')).sort(
+  return (await getCollection('projects', (p) => !p.data.hidden)).sort(
     (a, b) =>
       tierOrder.indexOf(a.data.tier) - tierOrder.indexOf(b.data.tier) ||
       a.data.order - b.data.order ||
