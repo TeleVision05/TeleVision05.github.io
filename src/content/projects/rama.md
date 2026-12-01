@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/RAMA'
 repoPrivate: false
 live: ''
 play: ''
-featured: true
+tier: 'more'
 order: 2
 ---
 

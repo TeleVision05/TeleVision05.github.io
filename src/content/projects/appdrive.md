@@ -1,7 +1,7 @@
 ---
 title: 'appdrive'
 summary: 'An agent-driven mobile QA tool that drives an app on a simulator through its accessibility tree and writes one evidence report.'
-category: 'apps'
+category: 'ai'
 status: 'experimental'
 year: 2026
 stack: ['Node.js', 'Maestro', 'iOS Simulator', 'Android Emulator', 'ffmpeg']
@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/appdrive'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
+tier: 'more'
 order: 6
 ---
 

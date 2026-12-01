@@ -1,6 +1,6 @@
 ---
-title: 'Lingbot'
-summary: 'A runner around a fork of lingbot-map that turns a walkthrough video into a 3D point cloud on a Mac with no GPU.'
+title: 'LingBot-Map for Mac'
+summary: 'My Apple Silicon and CPU port of the open-source LingBot-Map reconstruction model, plus scripts that turn a walkthrough video into a 3D point cloud on a Mac with no GPU.'
 category: 'robotics'
 status: 'working'
 year: 2026
@@ -9,13 +9,19 @@ repo: 'https://github.com/TeleVision05/Lingbot'
 repoPrivate: false
 live: ''
 play: ''
-featured: true
-order: 3
+tier: 'featured'
+order: 6
 ---
 
 ## What it does
 
-Lingbot reconstructs a video of a room into a 3D point cloud you can orbit in a browser viewer, export as GLB or PLY, or render as an orbit video. It wraps lingbot-map, an open-source model that predicts camera poses and depth from video, and my fork makes it run on Apple Silicon and plain CPU.
+This reconstructs a video of a room into a 3D point cloud you can orbit in a browser viewer, export as GLB or PLY, or render as an orbit video. The reconstruction model is not mine. It is [LingBot-Map](https://github.com/robbyant/lingbot-map) by its original authors, which predicts camera poses and depth from video. What I did is make it run on a Mac without a GPU and wrap it in scripts.
+
+## What is mine and what is not
+
+- **Original (not mine):** the LingBot-Map model, its architecture, training and the 4.3 GB weights, and the point-cloud viewer.
+- **Mine, in my fork:** a small compatibility patch of about 90 lines across three files. It picks Apple's GPU (MPS) or the CPU when CUDA is missing, forces the portable attention path on non-CUDA machines, uses float32 for the positional encoding on Apple Silicon, replaces invalid camera poses before display, and guards a viewer callback so the scene finishes loading.
+- **Mine, in this repo:** about 700 lines of setup, weight download, run, GLB export and orbit-render scripts, with tests.
 
 ## How it works
 

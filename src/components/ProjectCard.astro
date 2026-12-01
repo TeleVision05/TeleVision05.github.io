@@ -1,0 +1,90 @@
+---
+import { coverFor } from '../lib/media';
+import { badgesFor, type Project } from '../lib/projects';
+import { categories } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const cover = coverFor(project.id);
+const cat = categories[d.category];
+const badges = badgesFor(project).filter((b) => b.label !== 'Source');
+---
+
+<article class:list={['card', `axis-${cat.axis}`]} data-reveal>
+  <div class="text">
+    <p class="eyebrow cat">{cat.name}</p>
+    <h3 class="display">
+      <a href={`/projects/${project.id}/`}>{d.title}</a>
+    </h3>
+    <p class="summary">{d.summary}</p>
+    {badges.length > 0 && <p class="has">{badges.map((b) => b.label).join(' · ')}</p>}
+  </div>
+  {cover.image && <img src={cover.image} alt="" loading="lazy" decoding="async" />}
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: color-mix(in srgb, var(--axis) 50%, transparent);
+    background: var(--raise);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+  .cat {
+    margin: 0 0 0.5rem;
+    font-size: 0.66rem;
+    color: var(--axis);
+  }
+  h3 {
+    font-size: 1.3rem;
+    line-height: 1.05;
+    margin: 0 0 0.45rem;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .summary {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--graphite);
+  }
+  .has {
+    margin: 0.7rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--ink);
+  }
+  img {
+    flex: none;
+    width: 5.5rem;
+    height: 5.5rem;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+  }
+</style>

@@ -8,16 +8,33 @@ const link = (hash: string) => (onHome ? hash : `/${hash}`);
 <header class="site-header">
   <div class="wrap bar">
     <a class="name" href="/">
+      <img class="avatar" src="/media/about/tarun-avatar.jpg" alt="" width="56" height="56" />
       {profile.name}
     </a>
     <nav aria-label="Main">
-      <a href={link('#about')}>About</a>
-      <a href={link('#projects')}>Projects</a>
-      <a href={link('#now')}>Now</a>
-      <a href={link('#experience')}>Experience</a>
-      <a class="gh" href={profile.github} rel="me">
+      <a class="opt" href={link('#work')}>
+        Work
+      </a>
+      <a class="opt" href={link('#experience')}>
+        Experience
+      </a>
+      <a class="opt" href={link('#about')}>
+        About
+      </a>
+      <a class="icon" href={profile.github} target="_blank" rel="noopener me" aria-label="GitHub">
         <Icon name="simple-icons:github" aria-hidden="true" />
-        <span>GitHub</span>
+      </a>
+      <a
+        class="icon"
+        href={profile.linkedin}
+        target="_blank"
+        rel="noopener me"
+        aria-label="LinkedIn"
+      >
+        <Icon name="simple-icons:linkedin" aria-hidden="true" />
+      </a>
+      <a class="contact" href={link('#contact')}>
+        Contact
       </a>
     </nav>
   </div>
@@ -28,57 +45,95 @@ const link = (hash: string) => (onHome ? hash : `/${hash}`);
     position: sticky;
     top: 0;
     z-index: 30;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule);
+    padding-top: 0.75rem;
   }
   .bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    min-height: 3.5rem;
+  }
+  .name,
+  nav {
+    background: rgb(10 13 19 / 0.72);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    min-height: 3rem;
   }
   .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 1.1rem 0 0.9rem;
     font-family: var(--display);
     font-weight: 600;
-    font-size: 1.15rem;
+    letter-spacing: -0.02em;
     text-decoration: none;
     white-space: nowrap;
   }
+  .avatar {
+    width: 2.3rem;
+    height: 2.3rem;
+    margin-left: -0.55rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--rule-strong);
+    box-shadow: 0 0 14px rgb(95 227 255 / 0.35);
+  }
   nav {
     display: flex;
-    gap: clamp(0.5rem, 2.5vw, 1.75rem);
     align-items: center;
+    gap: 0.15rem;
+    padding: 0.25rem;
   }
   nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
     text-decoration: none;
     color: var(--graphite);
-    font-size: 0.95rem;
-    padding: 0.6rem 0.1rem;
-    transition: color 160ms ease;
+    font-size: 0.92rem;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease;
   }
   nav a:hover {
     color: var(--ink);
+    background: rgb(255 255 255 / 0.06);
   }
-  .gh {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+  .icon {
+    padding: 0 0.65rem;
   }
-  .gh :global(svg) {
+  .icon :global(svg) {
     width: 1.05rem;
     height: 1.05rem;
   }
-  @media (max-width: 560px) {
-    nav a[href$='#about'],
-    nav a[href$='#now'],
-    nav a[href$='#experience'] {
+  nav .contact {
+    background: var(--ink);
+    color: #06080c;
+    font-weight: 500;
+    margin-left: 0.25rem;
+  }
+  nav .contact:hover {
+    background: var(--cyan);
+    color: #06080c;
+  }
+  @media (max-width: 820px) {
+    nav .opt {
       display: none;
     }
-    .gh span {
-      position: absolute;
-      left: -999px;
+  }
+  @media (max-width: 420px) {
+    .name {
+      font-size: 0.95rem;
+      padding-inline: 0.75rem;
+    }
+    nav a[aria-label='LinkedIn'] {
+      display: none;
     }
   }
 </style>

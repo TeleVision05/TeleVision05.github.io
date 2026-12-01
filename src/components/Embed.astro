@@ -7,9 +7,10 @@ interface Props {
   kind: 'play' | 'live';
   poster?: string;
   camera?: boolean;
+  warm?: string[];
 }
 
-const { src, title, kind, poster, camera = false } = Astro.props;
+const { src, title, kind, poster, camera = false, warm = [] } = Astro.props;
 const label = kind === 'play' ? `Start ${title}` : `Load ${title}`;
 const note = kind === 'play' ? 'Best on a desktop with a keyboard.' : '';
 ---
@@ -20,6 +21,7 @@ const note = kind === 'play' ? 'Best on a desktop with a keyboard.' : '';
   data-src={src}
   data-title={title}
   data-camera={camera ? 'true' : undefined}
+  data-warm={warm.length ? warm.join(' ') : undefined}
 >
   <div class="frame">
     {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
@@ -44,7 +46,32 @@ const note = kind === 'play' ? 'Best on a desktop with a keyboard.' : '';
   // The iframe loads only on request, so a heavy game never slows the page down.
   document.querySelectorAll<HTMLElement>('[data-embed]').forEach((fig) => {
     const btn = fig.querySelector<HTMLButtonElement>('.start');
+
+    // Fetch the demo's big files into the HTTP cache early (same site, so the iframe reuses them).
+    // Skipped on data-saver and slow connections.
+    let warmed = false;
+    const warm = () => {
+      const urls = (fig.dataset.warm ?? '').split(' ').filter(Boolean);
+      const conn = (
+        navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+      ).connection;
+      if (warmed || !urls.length || conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? ''))
+        return;
+      warmed = true;
+      urls.forEach((u) => fetch(u, { priority: 'low' } as RequestInit).catch(() => undefined));
+    };
+    btn?.addEventListener('pointerenter', warm);
+    btn?.addEventListener('focus', warm);
+    btn?.addEventListener('touchstart', warm, { passive: true });
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        warm();
+        io.disconnect();
+      }
+    }).observe(fig);
+
     btn?.addEventListener('click', () => {
+      warm();
       const frame = fig.querySelector('.frame')!;
       const iframe = document.createElement('iframe');
       iframe.src = fig.dataset.src!;
@@ -53,7 +80,18 @@ const note = kind === 'play' ? 'Best on a desktop with a keyboard.' : '';
       iframe.allow =
         'fullscreen; gamepad; autoplay' + (fig.dataset.camera === 'true' ? '; camera' : '');
       iframe.setAttribute('allowfullscreen', '');
-      frame.replaceChildren(iframe);
+      // Keep the poster and a status line visible until the page inside has loaded.
+      const status = document.createElement('p');
+      status.className = 'loading';
+      status.setAttribute('role', 'status');
+      status.textContent = 'Loading the demo. The first load can take a few seconds.';
+      iframe.style.opacity = '0';
+      iframe.addEventListener('load', () => {
+        iframe.style.opacity = '1';
+        status.remove();
+      });
+      btn.remove();
+      frame.append(status, iframe);
       iframe.focus();
     });
   });
@@ -66,10 +104,10 @@ const note = kind === 'play' ? 'Best on a desktop with a keyboard.' : '';
   .frame {
     position: relative;
     aspect-ratio: 16 / 9;
-    border: 1.5px solid var(--ink);
-    border-radius: 10px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
     overflow: hidden;
-    background: var(--panel);
+    background: var(--panel-solid);
     display: grid;
     place-items: center;
   }
@@ -88,6 +126,20 @@ const note = kind === 'play' ? 'Best on a desktop with a keyboard.' : '';
     height: 100%;
     border: 0;
     background: #fff;
+  }
+  .frame :global(.loading) {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: rgb(6 8 12 / 0.75);
+    border: 1px solid var(--rule-strong);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
   .start {
     position: relative;

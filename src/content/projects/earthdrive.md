@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/earthdrive'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
-order: 5
+tier: 'archive'
+order: 4
 ---
 
 ## What it does

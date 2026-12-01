@@ -1,0 +1,103 @@
+---
+import { experience } from '../data/site';
+---
+
+<section id="experience" class="experience wrap" aria-labelledby="exp-title" data-scene="3">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">03 / Experience</p>
+      <h2 id="exp-title" class="display" data-split>
+        Where I've shipped
+      </h2>
+    </div>
+    <p>Production code at a YC startup, multi-tenant SaaS, and VR research at UCR.</p>
+  </div>
+  <ol class="timeline">
+    {experience.map((e) => (
+      <li data-reveal>
+        <p class="when">{e.when}</p>
+        <div>
+          <h3>
+            {e.role} <span class="org">· {e.org}</span>
+          </h3>
+          <ul>
+            {e.points.map((pt) => (
+              <li>{pt}</li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .experience {
+    padding-top: clamp(5rem, 10vw, 8rem);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .timeline > li {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.6rem clamp(1.1rem, 2.5vw, 2rem);
+    border-top: 1px solid var(--rule);
+  }
+  .timeline > li:first-child {
+    border-top: 0;
+  }
+  .when {
+    margin: 0.2rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--graphite);
+  }
+  h3 {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    margin: 0;
+    font-weight: 600;
+  }
+  .org {
+    font-weight: 400;
+    color: var(--graphite);
+  }
+  ul {
+    list-style: none;
+    margin: 0.7rem 0 0;
+    padding: 0;
+    max-width: 70ch;
+    display: grid;
+    gap: 0.45rem;
+  }
+  ul li {
+    position: relative;
+    padding-left: 1.1rem;
+    color: #bcc4d2;
+    font-size: 0.97rem;
+  }
+  ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.4rem;
+    height: 1px;
+    background: var(--cyan);
+  }
+  @media (max-width: 640px) {
+    .timeline > li {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+  }
+</style>

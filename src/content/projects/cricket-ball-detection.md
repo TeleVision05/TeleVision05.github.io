@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/cricket-ball-detection'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
+tier: 'more'
 order: 7
 ---
 

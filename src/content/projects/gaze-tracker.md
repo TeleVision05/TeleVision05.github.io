@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/gaze-tracker'
 repoPrivate: false
 live: ''
 play: ''
-featured: false
-order: 5
+tier: 'archive'
+order: 6
 ---
 
 ## What it does

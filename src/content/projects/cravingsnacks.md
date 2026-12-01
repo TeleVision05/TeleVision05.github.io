@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/CravingSnacks'
 repoPrivate: true
 live: 'https://cravingsnacks.com'
 play: ''
-featured: false
+tier: 'archive'
 order: 2
 ---
 

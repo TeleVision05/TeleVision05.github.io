@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/OffBalance'
 repoPrivate: true
 live: 'https://offbalance-taupe.vercel.app'
 play: ''
-featured: false
+tier: 'archive'
 order: 1
 ---
 
