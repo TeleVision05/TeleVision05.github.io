@@ -1,7 +1,7 @@
 ---
 title: 'Content Studio'
 summary: 'A local-first tool for producing fact-checked vertical science explainer videos of 20 seconds or less, from research to render, with a person approving each stage.'
-category: 'apps'
+category: 'ai'
 status: 'working'
 year: 2026
 stack: ['TypeScript', 'Remotion', 'React', 'Node.js', 'FFmpeg', 'SQLite']
@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/content-studio'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
-order: 5
+tier: 'featured'
+order: 7
 ---
 
 ## What it does

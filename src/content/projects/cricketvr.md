@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/StickCricketVR'
 repoPrivate: true
 live: ''
 play: ''
-featured: true
-order: 3
+tier: 'featured'
+order: 8
 ---
 
 ## What it does

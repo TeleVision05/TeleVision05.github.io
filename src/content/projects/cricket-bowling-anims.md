@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/cricket-bowling-anims'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
+tier: 'more'
 order: 8
 ---
 

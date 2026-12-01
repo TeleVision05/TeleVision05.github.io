@@ -9,8 +9,8 @@ repo: ''
 repoPrivate: false
 live: ''
 play: ''
-featured: true
-order: 1
+tier: 'more'
+order: 0
 ---
 
 ## What it does

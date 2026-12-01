@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/surviv'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
-order: 6
+tier: 'archive'
+order: 3
 ---
 
 ## What it does

@@ -1,46 +1,50 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/space-grotesk';
 @import '@fontsource/ibm-plex-sans/400.css';
 @import '@fontsource/ibm-plex-sans/500.css';
 @import '@fontsource/ibm-plex-sans/600.css';
 @import '@fontsource/ibm-plex-sans/400-italic.css';
-@import '@fontsource/ibm-plex-sans-condensed/500.css';
-@import '@fontsource/ibm-plex-sans-condensed/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
-/* Tokens. Accent colors follow the robot-axis convention: X red, Y green, Z blue. */
+/*
+ * Tokens. One dark theme: the particle field (src/scripts/backdrop.ts) glows additively,
+ * which only reads on a dark ground. Accents follow the robot-axis convention:
+ * X red, Y green, Z blue, plus W violet for AI work.
+ */
 :root {
-  --paper: #f1f3f5;
-  --panel: #e6eaee;
-  --rule: #cdd3da;
-  --ink: #15181d;
-  --graphite: #4e5663;
-  --x: #c0352b;
-  --y: #1f7a45;
-  --z: #2b55c9;
-  --focus: #2b55c9;
+  --bg: #06080c;
+  --paper: #06080c;
+  --panel: rgb(14 18 26 / 0.78);
+  --panel-solid: #0e121a;
+  --raise: rgb(22 28 40 / 0.85);
+  --rule: rgb(148 163 194 / 0.14);
+  --rule-strong: rgb(148 163 194 / 0.28);
+  --ink: #edf1f7;
+  --graphite: #97a1b3;
+  --faint: #626c7e;
+  --x: #ff6b4a;
+  --y: #43d68a;
+  --z: #5b8cff;
+  --w: #b18cff;
+  --cyan: #5fe3ff;
+  --focus: #8fb4ff;
   --sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+  --display: 'Space Grotesk Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --measure: 66ch;
-  --gutter: clamp(1rem, 4vw, 3rem);
-  --max: 76rem;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #13171d;
-    --panel: #1b2028;
-    --rule: #2c333d;
-    --ink: #e8ebef;
-    --graphite: #a3abb7;
-    --x: #f0675c;
-    --y: #4fc27f;
-    --z: #7b9cf6;
-    --focus: #9db6ff;
-  }
+  --gutter: clamp(1.1rem, 4vw, 3rem);
+  --max: 78rem;
+  --radius: 14px;
+  color-scheme: dark;
 }
 
 html {
-  background: var(--paper);
+  /* Shown when WebGL is unavailable or the context is lost. */
+  background:
+    radial-gradient(60rem 40rem at 78% 18%, rgb(91 140 255 / 0.14), transparent 70%),
+    radial-gradient(50rem 36rem at 10% 90%, rgb(177 140 255 / 0.08), transparent 70%), var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--sans);
   font-size: 100%;
@@ -51,12 +55,11 @@ html {
 body {
   margin: 0;
   line-height: 1.6;
-  font-feature-settings: 'tnum' 0;
 }
 
 ::selection {
   background: var(--z);
-  color: var(--paper);
+  color: #fff;
 }
 
 a {
@@ -66,10 +69,10 @@ a {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
-/* Fixed 3D background (src/scripts/backdrop.ts), behind everything. */
+/* Fixed 3D background, behind everything. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -77,6 +80,20 @@ a {
   height: 100%;
   z-index: -1;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.backdrop.ready {
+  opacity: 1;
+}
+/* A soft vignette keeps text legible over the brightest particles. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(3 4 7 / 0.7));
 }
 
 .wrap {
@@ -88,8 +105,16 @@ a {
 .display {
   font-family: var(--display);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.035em;
   line-height: 0.95;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--graphite);
 }
 
 .muted {
@@ -100,34 +125,115 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* Buttons: primary is the Z (blue) axis, secondary is an outline. */
+/* Section heading: a mono index, the title, and an optional note to the right. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+.section-head h2 {
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  margin: 0.4rem 0 0;
+}
+.section-head p {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--graphite);
+}
+.section-head :is(h2) :where(.word-mask) {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+.section-head :where(.word) {
+  display: inline-block;
+}
+
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.6rem 1.1rem;
-  border-radius: 6px;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
   font-weight: 500;
+  font-size: 0.98rem;
   text-decoration: none;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--rule-strong);
+  background: rgb(14 18 26 / 0.55);
+  color: var(--ink);
   transition:
     background-color 180ms ease,
     color 180ms ease,
-    border-color 180ms ease;
+    border-color 180ms ease,
+    transform 180ms ease;
   cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn :where(svg) {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 .btn-primary {
   background: var(--ink);
-  color: var(--paper);
+  border-color: var(--ink);
+  color: #06080c;
 }
 .btn-primary:hover {
-  background: var(--z);
-  border-color: var(--z);
+  background: var(--cyan);
+  border-color: var(--cyan);
 }
-.btn-ghost:hover {
-  border-color: var(--z);
-  color: var(--z);
+
+/* Small mono pill used for demo badges and status. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--graphite);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.chip :where(svg) {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.chip-live {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--y) 55%, transparent);
+  background: color-mix(in srgb, var(--y) 12%, transparent);
+}
+a.chip-live:hover {
+  background: color-mix(in srgb, var(--y) 26%, transparent);
+}
+.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--y);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--y) 60%, transparent);
+  animation: pulse 2.2s ease-out infinite;
+}
+@keyframes pulse {
+  to {
+    box-shadow: 0 0 0 0.55rem transparent;
+  }
 }
 
 .axis-x {
@@ -139,6 +245,15 @@ a {
 .axis-z {
   --axis: var(--z);
 }
+.axis-w {
+  --axis: var(--w);
+}
+
+/* Scroll reveal start state, applied only once JS has confirmed motion is allowed. */
+.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+}
 
 .skip {
   position: absolute;
@@ -148,7 +263,7 @@ a {
   left: 1rem;
   top: 1rem;
   z-index: 50;
-  background: var(--paper);
+  background: var(--panel-solid);
   padding: 0.5rem 0.75rem;
 }
 
@@ -159,13 +274,15 @@ a {
 .prose h2 {
   font-family: var(--display);
   font-weight: 600;
-  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  font-size: 1.7rem;
   margin: 2.5rem 0 0.75rem;
   line-height: 1.1;
 }
 .prose p,
 .prose li {
   font-size: 1.0625rem;
+  color: #c9d0dc;
 }
 .prose ul {
   list-style: disc;
@@ -176,7 +293,7 @@ a {
   padding-left: 1.4rem;
 }
 .prose a {
-  color: var(--z);
+  color: var(--cyan);
 }
 .prose li {
   margin: 0.4rem 0;
@@ -184,9 +301,13 @@ a {
 .prose li::marker {
   color: var(--axis, var(--graphite));
 }
+.prose strong {
+  color: var(--ink);
+}
 .prose code {
-  font-size: 0.92em;
-  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--raise);
   padding: 0.1em 0.35em;
   border-radius: 4px;
 }
@@ -197,6 +318,7 @@ a {
   *::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
 }

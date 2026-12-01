@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/apex-turismo'
 repoPrivate: false
 live: ''
 play: '/play/apex-turismo/'
-featured: true
+tier: 'featured'
 order: 1
 ---
 

@@ -7,7 +7,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    category: z.enum(['robotics', 'simulation', 'apps']),
+    category: z.enum(['robotics', 'ai', 'simulation', 'apps']),
     status: z.enum(['working', 'experimental', 'in progress']),
     year: z.number(),
     stack: z.array(z.string()),
@@ -15,7 +15,8 @@ const projects = defineCollection({
     repoPrivate: z.boolean().default(false),
     live: z.string().default(''),
     play: z.string().default(''),
-    featured: z.boolean().default(false),
+    /** featured: big card on the home page; more: compact grid; archive: collapsed list. */
+    tier: z.enum(['featured', 'more', 'archive']).default('more'),
     order: z.number().default(100),
   }),
 });

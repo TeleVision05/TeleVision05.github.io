@@ -1,7 +1,7 @@
 ---
 title: 'Nova'
 summary: 'A local-first voice assistant for macOS where speech, language model and speech output all run on the machine, with tool calls gated by risk.'
-category: 'apps'
+category: 'ai'
 status: 'experimental'
 year: 2026
 stack: ['Python', 'FastAPI', 'whisper.cpp', 'Ollama', 'WebSocket']
@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/nova'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
-order: 3
+tier: 'more'
+order: 5
 ---
 
 ## What it does

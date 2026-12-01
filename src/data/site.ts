@@ -5,63 +5,81 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/tarun-vadapalli',
 };
 
-export type Category = 'robotics' | 'simulation' | 'apps';
+export type Category = 'robotics' | 'ai' | 'simulation' | 'apps';
 
-// Colors follow the robotics axis convention: X red, Y green, Z blue.
-export const categories: Record<Category, { name: string; axis: 'x' | 'y' | 'z' }> = {
-  robotics: {
-    name: 'Robotics and vision',
-    axis: 'z',
-  },
-  simulation: {
-    name: 'Simulation and games',
-    axis: 'x',
-  },
-  apps: {
-    name: 'Apps and tools',
-    axis: 'y',
-  },
+// Accent colors follow the robotics axis convention (X red, Y green, Z blue), plus violet for AI.
+export const categories: Record<Category, { name: string; axis: 'x' | 'y' | 'z' | 'w' }> = {
+  robotics: { name: 'Robotics & vision', axis: 'z' },
+  ai: { name: 'AI & ML', axis: 'w' },
+  simulation: { name: 'Simulation & games', axis: 'x' },
+  apps: { name: 'Apps & tools', axis: 'y' },
 };
 
-export const categoryOrder: Category[] = ['robotics', 'simulation', 'apps'];
+export const categoryOrder: Category[] = ['robotics', 'ai', 'simulation', 'apps'];
+
+export type Tier = 'featured' | 'more' | 'archive';
+export const tierOrder: Tier[] = ['featured', 'more', 'archive'];
 
 export const experience = [
   {
     role: 'Software Engineer Intern',
     org: 'Hemut (YC X25)',
-    when: 'Jan 2026 to now',
+    when: 'Jan 2026 — now',
     points: [
-      'Shipped 55+ merged pull requests across a Next.js and FastAPI backend and a React Native driver app.',
-      'Built real-time driver and dispatcher messaging over WebSockets, and secure mobile sign-in.',
+      'Shipped 55+ merged PRs across a Next.js/FastAPI backend and a React Native (Expo) driver app, owning features from PostgreSQL schema to UI.',
+      'Built driver auth on PropelAuth: a headless Sign in with Apple token exchange, JWT refresh-token rotation, RBAC roles and invitations.',
+      'Shipped real-time driver–dispatcher messaging over WebSockets with threads, mentions, unread tracking and S3-backed attachments.',
+      'Backed document upload and re-upload flows with 80+ integration and unit tests across CRM, freight and messaging CI.',
     ],
   },
   {
     role: 'Full-stack Developer',
     org: 'Atri Tech',
-    when: 'Oct 2025 to now',
+    when: 'Oct 2025 — now',
     points: [
-      'Employee and certification tracking with automated compliance reminders, in React Native and Firebase.',
+      'Multi-tenant SaaS on Firebase with role-based access, serving 50+ client organizations.',
+      'Cross-platform React Native apps with real-time sync, and config-driven forms that generate compliance PDFs.',
     ],
   },
   {
     role: 'AR/VR Developer',
     org: 'XCITE IDEA Lab, UC Riverside',
-    when: 'Jun 2025 to now',
+    when: 'Jun 2025 — now',
     points: [
       'Unity experiences for Meta Quest 2 that hold 90 FPS on standalone hardware.',
-      'Research into Gaussian Splatting and 3D reconstruction for education.',
+      'Research on Gaussian Splatting and 3D reconstruction, with a Python/FastAPI prototype pipeline.',
     ],
   },
   {
     role: 'Software Engineering Intern',
     org: 'Hindu YUVA USA',
-    when: 'Jun 2025 to Oct 2025',
-    points: ['Migrated a legacy PHP backend to Node.js and managed AWS deployments.'],
+    when: 'Jun 2025 — Oct 2025',
+    points: [
+      'Migrated a legacy PHP backend to Node.js and ran AWS deployments (EC2, S3, CloudWatch).',
+    ],
   },
 ];
 
 export const education = {
   school: 'University of California, Riverside',
   degree: 'B.S. Robotics Engineering',
-  when: '2024 to 2028',
+  when: '2024 — 2028',
 };
+
+/** Grouped from the resume and from what the projects on this site actually use. */
+export const skills: { group: string; items: string[] }[] = [
+  { group: 'Languages', items: ['Python', 'TypeScript', 'C#', 'C++', 'Java', 'SQL', 'GLSL'] },
+  {
+    group: 'AI & vision',
+    items: ['PyTorch', 'ONNX Runtime', 'YOLO', 'OpenCV', 'MediaPipe', 'Ollama', 'whisper.cpp'],
+  },
+  {
+    group: 'Robotics & sim',
+    items: ['MuJoCo', 'Unity', 'Godot', 'Three.js', 'WebGL', 'Gaussian Splatting', 'Blender'],
+  },
+  {
+    group: 'Software',
+    items: ['React', 'React Native', 'Next.js', 'FastAPI', 'Node.js', 'WebSockets'],
+  },
+  { group: 'Cloud & data', items: ['PostgreSQL', 'AWS', 'GCP', 'Firebase', 'Docker'] },
+];

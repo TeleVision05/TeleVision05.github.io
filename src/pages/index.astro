@@ -1,166 +1,98 @@
 ---
-import { getCollection } from 'astro:content';
-import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
-import IkLeg from '../components/IkLeg.astro';
-import ProjectRow from '../components/ProjectRow.astro';
-import { profile, categories, categoryOrder, experience, education } from '../data/site';
+import Hero from '../components/Hero.astro';
+import WorkCard from '../components/WorkCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import NowBuilding from '../components/NowBuilding.astro';
+import Experience from '../components/Experience.astro';
+import About from '../components/About.astro';
+import { allProjects } from '../lib/projects';
 
-const all = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order || b.data.year - a.data.year,
-);
-const groups = categoryOrder.map((cat) => ({
-  cat,
-  meta: categories[cat],
-  featured: all.filter((p) => p.data.category === cat && p.data.featured && p.id !== 'picrawler'),
-  rest: all.filter((p) => p.data.category === cat && !p.data.featured),
-}));
-
-const crabPlan = ['Bring-up', 'My own walking code', 'ROS 2', 'Learned gait', 'VR teleoperation'];
+const all = await allProjects();
+const current = all.find((p) => p.data.status === 'in progress');
+const rest = all.filter((p) => p !== current);
+const featured = rest.filter((p) => p.data.tier === 'featured');
+const more = rest.filter((p) => p.data.tier === 'more');
+const archive = rest.filter((p) => p.data.tier === 'archive');
+const demoCount = rest.filter(
+  (p) => p.data.tier !== 'archive' && (p.data.play || p.data.live),
+).length;
+const [lead, ...others] = featured;
 ---
 
 <Base>
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="intro">
-      <h1 id="hero-title" class="display" data-split>
-        Tarun Vadapalli
-      </h1>
-      <p class="lede" data-rise>
-        Robotics engineering student at UC Riverside. Right now I'm teaching a four-legged crab
-        robot to walk.
-      </p>
-      <div class="ctas" data-rise>
-        <a class="btn btn-primary" href="#projects">
-          See my projects
-        </a>
-        <a class="btn btn-ghost" href={profile.github} rel="me">
-          <Icon name="simple-icons:github" aria-hidden="true" />
-          GitHub profile
-        </a>
+  <Hero demoCount={demoCount} />
+
+  <section id="work" class="work wrap" aria-labelledby="work-title" data-scene="1">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">01 / Selected work</p>
+        <h2 id="work-title" class="display" data-split>
+          Things you can run
+        </h2>
       </div>
-    </div>
-    <div class="leg" data-rise>
-      <IkLeg />
-    </div>
-  </section>
-
-  <section id="about" class="about wrap" aria-labelledby="about-title">
-    <picture class="portrait">
-      <source srcset="/media/about/tarun.webp" type="image/webp" />
-      <img
-        src="/media/about/tarun.jpg"
-        alt="Tarun Vadapalli"
-        width="720"
-        height="720"
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
-    <div class="about-text">
-      <h2 id="about-title" class="display">
-        About me
-      </h2>
       <p>
-        I'm a robotics engineering student at UC Riverside, graduating in 2028. I like work where
-        software has to deal with the physical world: cameras that measure things, simulations that
-        have to obey physics, and a robot that has to walk on a real floor.
-      </p>
-      <p>
-        I started building a VR cricket game in 2021, and a lot of my projects still come back to
-        cricket. At UCR I build VR experiences and research 3D reconstruction at the XCITE IDEA Lab,
-        and I'm a software engineer intern at Hemut, a YC-backed trucking startup.
+        Each of these has a live demo or a recording. Hover a card to preview it, or open one for
+        the write-up, numbers and limits.
       </p>
     </div>
-  </section>
-
-  <section id="now" class="now wrap" aria-labelledby="now-title">
-    <div class="now-head">
-      <h2 id="now-title" class="display">
-        Now building
-      </h2>
-      <p>
-        A Raspberry Pi 5 crab robot with twelve servos, a camera and an ultrasonic sensor. I'm
-        replacing the kit's walking code with my own, one layer at a time.{' '}
-        <a href="/projects/picrawler/">Read the plan</a>
-      </p>
-    </div>
-    <ol class="plan">
-      {crabPlan.map((step, i) => (
-        <li data-state={i === 0 ? 'next' : 'planned'}>{step}</li>
+    <div class="featured">
+      {lead && <WorkCard project={lead} index={0} lead />}
+      {others.map((p, i) => (
+        <WorkCard
+          project={p}
+          index={i + 1}
+          lead={others.length % 2 === 1 && i === others.length - 1}
+        />
       ))}
-    </ol>
+    </div>
   </section>
 
-  <section id="projects" class="projects wrap" aria-labelledby="projects-title">
-    <h2 id="projects-title" class="display">
-      Projects
-    </h2>
-    {groups.map((g) => (
-      <section class:list={['group', `axis-${g.meta.axis}`]} aria-labelledby={`g-${g.cat}`}>
-        <header class="group-head">
-          <h3 id={`g-${g.cat}`} class="display">
-            {g.meta.name}
-          </h3>
-        </header>
-        {g.featured.map((p) => (
-          <ProjectRow project={p} size="feature" />
-        ))}
-        <div class="compact-grid">
-          {g.rest.map((p) => (
-            <ProjectRow project={p} size="compact" />
+  {current && <NowBuilding project={current} />}
+
+  <section id="more" class="more wrap" aria-labelledby="more-title" data-scene="2">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">03 / More projects</p>
+        <h2 id="more-title" class="display" data-split>
+          Also built
+        </h2>
+      </div>
+      <p>Smaller experiments, pipelines and tools, mostly in vision, AI and simulation.</p>
+    </div>
+    <div class="more-grid">
+      {more.map((p) => (
+        <ProjectCard project={p} />
+      ))}
+    </div>
+    {archive.length > 0 && (
+      <details class="archive" data-reveal>
+        <summary>
+          <span class="eyebrow">Archive</span>
+          <span>{archive.length} older and side projects (web apps, games, quick prototypes)</span>
+        </summary>
+        <ul>
+          {archive.map((p) => (
+            <li>
+              <a href={`/projects/${p.id}/`}>{p.data.title}</a>
+              <span>{p.data.summary}</span>
+            </li>
           ))}
-        </div>
-      </section>
-    ))}
+        </ul>
+      </details>
+    )}
   </section>
 
-  <section id="experience" class="experience wrap" aria-labelledby="exp-title">
-    <h2 id="exp-title" class="display">
-      Experience
-    </h2>
-    <ol class="timeline">
-      {experience.map((e) => (
-        <li>
-          <p class="when num">{e.when}</p>
-          <div>
-            <h3>
-              {e.role}, <span class="org">{e.org}</span>
-            </h3>
-            <ul>
-              {e.points.map((pt) => (
-                <li>{pt}</li>
-              ))}
-            </ul>
-          </div>
-        </li>
-      ))}
-    </ol>
-    <p class="edu">
-      <span class="num">{education.when}</span>
-      <span>
-        <strong>{education.degree}</strong>, {education.school}
-      </span>
-    </p>
-  </section>
+  <Experience />
+  <About />
 </Base>
 
 <script>
-  import { gsap } from 'gsap';
-  import { reducedMotion, splitWords } from '../scripts/motion';
+  import { reducedMotion } from '../scripts/motion';
 
-  // One orchestrated moment: the name rises word by word, then the copy and the leg settle in.
-  const title = document.querySelector<HTMLElement>('[data-split]');
-  if (title && !reducedMotion()) {
-    const words = splitWords(title);
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from(words, { yPercent: 110, duration: 0.9, stagger: 0.08 })
-      .from('[data-rise]', { y: 18, opacity: 0, duration: 0.7, stagger: 0.1 }, '-=0.45')
-      .eventCallback('onComplete', () => gsap.set('[data-rise]', { clearProps: 'all' }));
-  }
-
-  // Featured rows preview their recording on hover or keyboard focus.
-  document.querySelectorAll<HTMLElement>('.row.feature').forEach((row) => {
-    const video = row.querySelector<HTMLVideoElement>('[data-hover-video]');
+  // Featured cards preview their recording on hover or keyboard focus.
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
+    const video = card.querySelector<HTMLVideoElement>('[data-hover-video]');
     if (!video || reducedMotion()) return;
     const play = () => {
       video.play().then(
@@ -172,218 +104,94 @@ const crabPlan = ['Bring-up', 'My own walking code', 'ROS 2', 'Learned gait', 'V
       video.classList.remove('on');
       video.pause();
     };
-    row.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && play());
-    row.addEventListener('pointerleave', stop);
-    row.addEventListener('focusin', play);
-    row.addEventListener('focusout', stop);
+    card.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && play());
+    card.addEventListener('pointerleave', stop);
+    card.addEventListener('focusin', play);
+    card.addEventListener('focusout', stop);
   });
 </script>
 
 <style>
-  .hero {
+  .work {
+    padding-top: clamp(4rem, 8vw, 6rem);
+  }
+  .featured {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
-    padding-block: clamp(3rem, 8vw, 6.5rem) clamp(3rem, 6vw, 5rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
   }
-  h1 {
-    font-size: clamp(3.4rem, 9.5vw, 7.8rem);
-    margin: 0 0 1.5rem;
+  .featured > :global(.lead) {
+    grid-column: 1 / -1;
   }
-  h1 :global(.word-mask) {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-    padding-bottom: 0.06em;
+  .more {
+    padding-top: clamp(5rem, 10vw, 8rem);
   }
-  h1 :global(.word) {
-    display: inline-block;
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
   }
-  .lede {
-    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
-    max-width: 34ch;
-    margin: 0 0 2rem;
+  .archive {
+    margin-top: 1.5rem;
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--radius);
+    background: rgb(10 13 19 / 0.6);
   }
-  .ctas {
+  .archive summary {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .ctas :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-
-  section > h2,
-  .about-text h2,
-  .now-head h2 {
-    font-size: clamp(2.4rem, 5.5vw, 4rem);
-    margin: 0 0 1rem;
-  }
-
-  .about {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    gap: clamp(1.5rem, 5vw, 4.5rem);
     align-items: center;
-    padding-block: 3rem 4rem;
-  }
-  .about::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: var(--gutter);
-    right: var(--gutter);
-    border-top: 1.5px solid var(--ink);
-  }
-  .portrait img {
-    display: block;
-    width: 100%;
-    max-width: 22rem;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 1.5px solid var(--ink);
-  }
-  .about-text p {
-    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
-    max-width: 52ch;
-    margin: 0 0 1rem;
-  }
-
-  .now {
-    position: relative;
-    padding-block: 3rem;
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-  }
-  .now::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: var(--gutter);
-    right: var(--gutter);
-    border-top: 1.5px solid var(--ink);
-  }
-  .now-head p {
-    max-width: 42ch;
-  }
-  .now-head a {
-    color: var(--z);
-    font-weight: 500;
-  }
-  .plan {
-    list-style: none;
-    counter-reset: step;
-    margin: 0;
-    padding: 0;
-  }
-  .plan li {
-    counter-increment: step;
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-    align-items: baseline;
-    padding: 0.9rem 0;
-    border-bottom: 1px solid var(--rule);
-    font-size: 1.15rem;
-    font-weight: 600;
-  }
-  .plan li::before {
-    content: counter(step);
-    font-family: var(--display);
-    font-size: 1.3rem;
+    gap: 0.5rem 1rem;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
     color: var(--graphite);
-    font-variant-numeric: tabular-nums;
+    list-style: none;
   }
-  .plan li[data-state='next']::before {
-    color: var(--z);
+  .archive summary::-webkit-details-marker {
+    display: none;
   }
-
-  .projects {
-    padding-top: 4rem;
+  .archive summary::after {
+    content: '+';
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 1.1rem;
   }
-  .group {
-    margin-top: 3.5rem;
+  .archive[open] summary::after {
+    content: '−';
   }
-  .group-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 3px solid var(--axis);
+  .archive summary:hover {
+    color: var(--ink);
   }
-  .group-head h3 {
-    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
-    margin: 0;
-  }
-  .compact-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-    column-gap: 2.5rem;
-  }
-
-  .experience {
-    padding-top: 5rem;
-  }
-  .timeline {
+  .archive ul {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 1.25rem 1rem;
   }
-  .timeline > li {
+  .archive li {
     display: grid;
     grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 1.5rem;
-    padding: 1.5rem 0;
+    gap: 1rem;
+    padding: 0.75rem 0;
     border-top: 1px solid var(--rule);
+    font-size: 0.92rem;
   }
-  .when {
-    margin: 0.1rem 0 0;
+  .archive li a {
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .archive li a:hover {
+    color: var(--cyan);
+  }
+  .archive li span {
     color: var(--graphite);
   }
-  .timeline h3 {
-    font-size: 1.2rem;
-    margin: 0;
-    font-weight: 600;
-  }
-  .org {
-    font-weight: 400;
-  }
-  .timeline h3 + ul {
-    margin-top: 0.5rem;
-  }
-  .timeline ul {
-    list-style: disc;
-    margin: 0;
-    padding-left: 1.1rem;
-    max-width: 66ch;
-  }
-  .edu {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1.5px solid var(--ink);
-  }
-
-  @media (max-width: 860px) {
-    .hero,
-    .about,
-    .now {
+  @media (max-width: 760px) {
+    .featured {
       grid-template-columns: 1fr;
     }
-  }
-  @media (max-width: 600px) {
-    .timeline > li,
-    .edu {
+    .archive li {
       grid-template-columns: 1fr;
-      gap: 0.25rem;
+      gap: 0.2rem;
     }
   }
 </style>

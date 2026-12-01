@@ -20,8 +20,8 @@ repo: 'https://github.com/TeleVision05/ball-tracker'
 repoPrivate: false
 live: ''
 play: ''
-featured: true
-order: 2
+tier: 'featured'
+order: 5
 ---
 
 ## What it does

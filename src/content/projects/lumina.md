@@ -1,7 +1,7 @@
 ---
 title: 'Lumina'
 summary: 'Browser AR that reads the live camera, estimates the room lighting and lights a virtual 3D object to match. It runs live with a trained model, tested on synthetic data only.'
-category: 'apps'
+category: 'ai'
 status: 'experimental'
 year: 2026
 stack: ['TypeScript', 'three.js', 'onnxruntime-web', 'Vite', 'Python', 'PyTorch']
@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/lumina'
 repoPrivate: false
 live: 'https://television05.github.io/lumina/'
 play: ''
-featured: false
-order: 7
+tier: 'featured'
+order: 3
 ---
 
 ## What it does

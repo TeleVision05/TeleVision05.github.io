@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/infinidrive'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
-order: 4
+tier: 'more'
+order: 3
 ---
 
 ## What it does

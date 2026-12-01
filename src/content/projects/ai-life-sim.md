@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/ai-life-sim'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
-order: 7
+tier: 'archive'
+order: 5
 ---
 
 ## What it does

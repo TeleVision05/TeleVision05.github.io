@@ -1,0 +1,189 @@
+---
+import { Icon } from 'astro-icon/components';
+import { profile } from '../data/site';
+
+interface Props {
+  demoCount: number;
+}
+const { demoCount } = Astro.props;
+
+const facts = [
+  { n: '55+', label: 'PRs merged at Hemut (YC X25)' },
+  { n: String(demoCount), label: 'demos you can run in the browser' },
+  { n: '2028', label: 'B.S. Robotics, UC Riverside' },
+];
+---
+
+<section class="hero wrap" aria-labelledby="hero-title" data-scene="0" data-focus="side">
+  <div class="copy">
+    <p class="status" data-intro>
+      <span class="chip chip-live">
+        <span class="dot" aria-hidden="true"></span>Open to Summer 2027 internships
+      </span>
+    </p>
+    <h1 id="hero-title" class="display" data-hero-title>
+      Tarun Vadapalli
+    </h1>
+    <p class="lede" data-intro>
+      I build software that has to deal with the physical world: <em>computer vision</em>,{' '}
+      <em>simulation</em>, <em>robot learning</em>, and the production systems around them. Robotics
+      engineering at UC Riverside, software engineer intern at Hemut.
+    </p>
+    <div class="ctas" data-intro>
+      <a class="btn btn-primary" href="#work">
+        See selected work
+        <Icon name="solar:arrow-down-linear" aria-hidden="true" />
+      </a>
+      <a class="btn" href={`mailto:${profile.email}`}>
+        <Icon name="solar:letter-linear" aria-hidden="true" />
+        Email me
+      </a>
+      <a class="btn" href={profile.github} rel="me">
+        <Icon name="simple-icons:github" aria-hidden="true" />
+        GitHub
+      </a>
+    </div>
+    <dl class="facts" data-intro>
+      {facts.map((f) => (
+        <div>
+          <dt class="num">{f.n}</dt>
+          <dd>{f.label}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <p class="hint eyebrow" data-intro aria-hidden="true">
+    <span class="fine">Move through the field · click to send a pulse</span>
+    <span class="coarse">Tap the field to send a pulse</span>
+    <span class="line"></span>
+  </p>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { reducedMotion, splitWords } from '../scripts/motion';
+
+  // The name rises word by word, then the copy settles in. Everything is readable without JS.
+  const title = document.querySelector<HTMLElement>('[data-hero-title]');
+  if (title && !reducedMotion()) {
+    const words = splitWords(title);
+    gsap
+      .timeline({ defaults: { ease: 'power4.out' } })
+      .from(words, { yPercent: 115, duration: 1.1, stagger: 0.09 }, 0.15)
+      .from('[data-intro]', { y: 20, opacity: 0, duration: 0.8, stagger: 0.09 }, 0.55)
+      .eventCallback('onComplete', () => gsap.set('[data-intro]', { clearProps: 'all' }));
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100svh - 3.75rem);
+    display: grid;
+    align-content: center;
+    padding-block: clamp(3rem, 8vh, 6rem) 5rem;
+  }
+  .copy {
+    max-width: 42rem;
+  }
+  .status {
+    margin: 0 0 1.5rem;
+  }
+  h1 {
+    font-size: clamp(3.6rem, 10.5vw, 8.6rem);
+    margin: 0 0 1.6rem;
+  }
+  /* A vertical sheen. Set on each split word too, since clipping does not pass through masks. */
+  h1,
+  h1 :global(.word) {
+    background-image: linear-gradient(180deg, #fff 35%, #9fadc6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  h1 :global(.word-mask) {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+  }
+  h1 :global(.word) {
+    display: inline-block;
+  }
+  .lede {
+    font-size: clamp(1.08rem, 1.5vw, 1.28rem);
+    line-height: 1.55;
+    color: #c4ccd9;
+    max-width: 38rem;
+    margin: 0 0 2.2rem;
+  }
+  .lede em {
+    font-style: normal;
+    color: var(--ink);
+    border-bottom: 1px solid rgb(95 227 255 / 0.5);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.5rem;
+    margin: 3rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    max-width: 38rem;
+  }
+  .facts dt {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.9rem;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .facts dd {
+    margin: 0.35rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--graphite);
+    max-width: 16ch;
+  }
+  .hint {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0;
+    font-size: 0.7rem;
+  }
+  .line {
+    width: 3rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+  .coarse {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .fine {
+      display: none;
+    }
+    .coarse {
+      display: inline;
+    }
+  }
+  @media (max-width: 860px) {
+    /* On narrow screens the field sits above the copy, so the copy hugs the bottom. */
+    .hero {
+      align-content: end;
+      padding-top: 38svh;
+    }
+    .hint {
+      display: none;
+    }
+  }
+</style>

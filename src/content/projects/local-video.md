@@ -1,7 +1,7 @@
 ---
 title: 'LocalVideo'
 summary: 'A browser UI for fully local text-to-video and image-to-video on an Apple Silicon Mac, with a streaming mode that ran 8.6 times faster.'
-category: 'apps'
+category: 'ai'
 status: 'working'
 year: 2026
 stack: ['Python', 'FastAPI', 'MLX', 'LTX-2.3', 'HTML']
@@ -9,7 +9,7 @@ repo: 'https://github.com/TeleVision05/local-video-ui'
 repoPrivate: true
 live: ''
 play: ''
-featured: false
+tier: 'more'
 order: 4
 ---
 

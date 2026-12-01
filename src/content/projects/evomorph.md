@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/evomorph'
 repoPrivate: false
 live: ''
 play: ''
-featured: false
-order: 8
+tier: 'featured'
+order: 4
 ---
 
 ## What it does

@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/Relighting'
 repoPrivate: false
 live: 'https://television05.github.io/Relighting/'
 play: ''
-featured: false
-order: 4
+tier: 'featured'
+order: 2
 ---
 
 ## What it does

@@ -1,0 +1,239 @@
+---
+import { Icon } from 'astro-icon/components';
+import { coverFor } from '../lib/media';
+import { badgesFor, type Project } from '../lib/projects';
+import { categories } from '../data/site';
+
+interface Props {
+  project: Project;
+  index: number;
+  lead?: boolean;
+}
+
+const { project, index, lead = false } = Astro.props;
+const d = project.data;
+const href = `/projects/${project.id}/`;
+const cover = coverFor(project.id);
+const cat = categories[d.category];
+const badges = badgesFor(project);
+---
+
+<article class:list={['card', `axis-${cat.axis}`, { lead }]} data-reveal data-card>
+  <a class="media" href={href} tabindex="-1" aria-hidden="true">
+    {cover.image ? (
+      <img src={cover.image} alt="" loading={lead ? 'eager' : 'lazy'} decoding="async" />
+    ) : (
+      <span class="placeholder">{d.title}</span>
+    )}
+    {cover.video && (
+      <video data-hover-video src={cover.video} muted loop playsinline preload="none" />
+    )}
+    {cover.video && <span class="play-hint chip">Hover to preview</span>}
+  </a>
+  <div class="body">
+    <p class="meta eyebrow">
+      <span class="idx num">{String(index + 1).padStart(2, '0')}</span>
+      <span class="cat">{cat.name}</span>
+      <span class="num">{d.year}</span>
+    </p>
+    <h3 class="display">
+      <a href={href}>{d.title}</a>
+    </h3>
+    <p class="summary">{d.summary}</p>
+    <ul class="badges" aria-label="Ways to see it">
+      {badges.map((b) => (
+        <li>
+          {b.href ? (
+            <a
+              class:list={['chip', { 'chip-live': b.live }]}
+              href={b.href}
+              {...(b.href.startsWith('http') ? { rel: 'noopener' } : {})}
+            >
+              <Icon name={b.icon} aria-hidden="true" />
+              {b.label}
+            </a>
+          ) : (
+            <span class="chip">
+              <Icon name={b.icon} aria-hidden="true" />
+              {b.label}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p class="stack">{d.stack.slice(0, 5).join(' · ')}</p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition:
+      border-color 240ms ease,
+      box-shadow 240ms ease,
+      transform 240ms ease;
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: color-mix(in srgb, var(--axis) 55%, transparent);
+    box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--axis) 60%, transparent);
+  }
+  .lead {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #0b0f16;
+  }
+  .lead .media {
+    aspect-ratio: auto;
+    min-height: 22rem;
+  }
+  .media img,
+  .media video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 260ms ease;
+  }
+  .card:hover .media img {
+    transform: scale(1.035);
+  }
+  .media video {
+    opacity: 0;
+  }
+  .media video:global(.on) {
+    opacity: 1;
+  }
+  .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgb(6 8 12 / 0.55));
+    pointer-events: none;
+  }
+  .play-hint {
+    position: absolute;
+    left: 0.9rem;
+    bottom: 0.9rem;
+    z-index: 1;
+    background: rgb(6 8 12 / 0.6);
+    color: var(--ink);
+    transition: opacity 200ms ease;
+  }
+  .card:hover .play-hint {
+    opacity: 0;
+  }
+  @media (pointer: coarse) {
+    .play-hint {
+      display: none;
+    }
+  }
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    color: var(--axis);
+    background: radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--axis) 18%, transparent),
+      transparent 70%
+    );
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: clamp(1.25rem, 2.4vw, 1.9rem);
+  }
+  .lead .body {
+    justify-content: center;
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+  }
+  .meta {
+    display: flex;
+    gap: 0.9rem;
+    margin: 0;
+    font-size: 0.7rem;
+  }
+  .idx {
+    color: var(--axis);
+  }
+  .cat {
+    flex: 1;
+  }
+  h3 {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    line-height: 1;
+    margin: 0;
+  }
+  .lead h3 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  /* The whole card is clickable through the heading link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .summary {
+    margin: 0;
+    color: #bcc4d2;
+    font-size: 0.99rem;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0.2rem 0 0;
+    padding: 0;
+  }
+  /* Demo links sit above the card's overlay link. */
+  .badges a {
+    position: relative;
+    z-index: 2;
+    min-height: 2rem;
+  }
+  .badges a:not(.chip-live):hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  .stack {
+    margin: auto 0 0;
+    padding-top: 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--faint);
+  }
+  @media (max-width: 900px) {
+    .lead {
+      grid-template-columns: 1fr;
+    }
+    .lead .media {
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

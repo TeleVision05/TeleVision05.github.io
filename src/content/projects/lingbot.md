@@ -9,8 +9,8 @@ repo: 'https://github.com/TeleVision05/Lingbot'
 repoPrivate: false
 live: ''
 play: ''
-featured: true
-order: 3
+tier: 'featured'
+order: 6
 ---
 
 ## What it does

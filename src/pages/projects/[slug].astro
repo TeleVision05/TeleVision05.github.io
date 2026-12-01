@@ -1,21 +1,27 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import Base from '../../layouts/Base.astro';
 import Embed from '../../components/Embed.astro';
 import { mediaFor } from '../../lib/media';
-import { categories, categoryOrder } from '../../data/site';
+import { allProjects } from '../../lib/projects';
+import { categories } from '../../data/site';
 
 export async function getStaticPaths() {
-  const all = (await getCollection('projects')).sort(
-    (a, b) =>
-      categoryOrder.indexOf(a.data.category) - categoryOrder.indexOf(b.data.category) ||
-      a.data.order - b.data.order,
-  );
-  return all.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, prev: all[i - 1], next: all[i + 1] },
-  }));
+  const all = await allProjects();
+  // Archived projects keep their pages but stay out of the prev/next sequence.
+  const shown = all.filter((p) => p.data.tier !== 'archive');
+  return all.map((project) => {
+    const i = shown.indexOf(project);
+    return {
+      params: { slug: project.id },
+      props: {
+        project,
+        prev: i > 0 ? shown[i - 1] : undefined,
+        next: i >= 0 ? shown[i + 1] : undefined,
+      },
+    };
+  });
 }
 
 interface Props {
@@ -34,8 +40,12 @@ const showRepo = d.repo && !d.repoPrivate;
 ---
 
 <Base title={d.title} description={d.summary} image={poster}>
-  <article class:list={['wrap', `axis-${cat.axis}`]}>
+  <article class:list={['wrap', `axis-${cat.axis}`]} data-scene="1">
     <header class="head">
+      <p class="eyebrow crumbs">
+        <a href="/#work">Projects</a> / <span class="cat">{cat.name}</span> /{' '}
+        <span class="num">{d.year}</span>
+      </p>
       <h1 class="display">{d.title}</h1>
       <p class="summary">{d.summary}</p>
       <div class="actions">
@@ -121,9 +131,22 @@ const showRepo = d.repo && !d.repoPrivate;
     padding-top: 2rem;
   }
   .head {
-    padding-block: 1.5rem 2.5rem;
-    border-bottom: 3px solid var(--axis);
+    padding-block: 2rem 2.5rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--axis) 50%, transparent);
     margin-bottom: 2.5rem;
+  }
+  .crumbs {
+    margin: 0 0 1.25rem;
+    font-size: 0.72rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+  .crumbs .cat {
+    color: var(--axis);
   }
   h1 {
     font-size: clamp(2.8rem, 8vw, 5.8rem);
@@ -131,7 +154,8 @@ const showRepo = d.repo && !d.repoPrivate;
   }
   .summary {
     font-size: clamp(1.1rem, 1.7vw, 1.3rem);
-    max-width: 50ch;
+    color: #c4ccd9;
+    max-width: 56ch;
     margin: 0 0 1.75rem;
   }
   .actions {
@@ -145,6 +169,8 @@ const showRepo = d.repo && !d.repoPrivate;
     height: 1.1rem;
   }
   .private {
+    color: var(--graphite);
+    font-size: 0.92rem;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -171,9 +197,9 @@ const showRepo = d.repo && !d.repoPrivate;
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: var(--radius);
     border: 1px solid var(--rule);
-    background: var(--panel);
+    background: var(--panel-solid);
   }
   .gallery {
     display: grid;
@@ -200,7 +226,7 @@ const showRepo = d.repo && !d.repoPrivate;
     min-height: 44px;
   }
   .pager a:hover {
-    color: var(--axis);
+    color: var(--cyan);
   }
   .next {
     text-align: right;
