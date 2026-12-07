@@ -10,7 +10,7 @@ repoPrivate: false
 live: ''
 play: '/play/apex-turismo/index.html'
 tier: 'featured'
-order: 1
+order: 3
 ---
 
 ## What it does

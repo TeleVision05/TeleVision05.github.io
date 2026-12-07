@@ -10,7 +10,7 @@ repoPrivate: false
 live: 'https://television05.github.io/lumina/'
 play: ''
 tier: 'featured'
-order: 3
+order: 1
 ---
 
 ## What it does
