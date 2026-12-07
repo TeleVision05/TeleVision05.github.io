@@ -1,0 +1,407 @@
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+
+/*
+ * The printable portfolio (src/pages/portfolio.astro). Unlike the site it is light, because
+ * it is meant for paper and for PDF viewers. On screen it shows as one sheet; in print each
+ * featured project starts a new Letter page.
+ */
+:root {
+  --ink: #12151c;
+  --graphite: #4d5566;
+  --faint: #7a8293;
+  --rule: #dfe3ea;
+  --x: #d4432a;
+  --y: #1d8f55;
+  --z: #2f5fd6;
+  --w: #7447d6;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --display: 'Space Grotesk Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@page {
+  size: letter;
+  margin: 0.55in 0.6in 0.6in;
+
+  @bottom-left {
+    content: 'Tarun Vadapalli · Portfolio';
+    font:
+      7.5pt 'IBM Plex Mono',
+      monospace;
+    color: #7a8293;
+  }
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font:
+      7.5pt 'IBM Plex Mono',
+      monospace;
+    color: #7a8293;
+  }
+}
+
+html {
+  background: #e8ebf0;
+  color: var(--ink);
+  font: 400 10pt/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+/* Screen toolbar, never printed. */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem clamp(1rem, 4vw, 2rem);
+  background: rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9rem;
+}
+.toolbar a,
+.toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.toolbar .actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.toolbar .primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.toolbar svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.doc {
+  max-width: 8.5in;
+  margin: 1.5rem auto 3rem;
+  padding: 0.6in;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  box-sizing: border-box;
+}
+
+/* Intro page */
+.masthead {
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 2px solid var(--ink);
+}
+.masthead h1 {
+  font-size: 26pt;
+  font-weight: 700;
+}
+.tagline {
+  margin: 0.25rem 0 0.4rem;
+  color: var(--graphite);
+  font-size: 11pt;
+}
+.contact,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 8.5pt var(--mono);
+}
+.intro h2,
+.more h2,
+.archive h2 {
+  margin: 1.1rem 0 0.4rem;
+  font-size: 9pt;
+  font-family: var(--mono);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+.intro p {
+  margin: 0 0 0.5rem;
+}
+.roles,
+.toc,
+.archive ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roles li {
+  margin-bottom: 0.15rem;
+}
+.when {
+  font: 8.5pt var(--mono);
+  color: var(--faint);
+}
+.skills {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+}
+.skills div {
+  display: grid;
+  grid-template-columns: 1.2in 1fr;
+}
+.skills dt {
+  font-weight: 600;
+}
+.skills dd {
+  margin: 0;
+}
+.toc {
+  counter-reset: toc;
+}
+.toc li {
+  counter-increment: toc;
+  display: grid;
+  grid-template-columns: 0.3in 1.7in 1fr;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  font: 8.5pt var(--mono);
+  color: var(--faint);
+  padding-top: 0.1rem;
+}
+.toc a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.toc span {
+  color: var(--graphite);
+  font-size: 9pt;
+}
+.also {
+  margin-top: 0.6rem !important;
+  color: var(--graphite);
+  font-size: 9pt;
+}
+
+/* Featured: one write-up per page */
+.featured {
+  --accent: var(--z);
+  border-top: 4px solid var(--accent);
+  padding-top: 0.8rem;
+  margin-top: 2.5rem;
+}
+.axis-x {
+  --accent: var(--x);
+}
+.axis-y {
+  --accent: var(--y);
+}
+.axis-z {
+  --accent: var(--z);
+}
+.axis-w {
+  --accent: var(--w);
+}
+.meta {
+  margin: 0 0 0.2rem;
+  font: 8pt var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent, var(--faint));
+}
+.featured h3 {
+  font-size: 20pt;
+}
+.lead {
+  margin: 0.35rem 0 0.7rem;
+  font-size: 11pt;
+  color: var(--graphite);
+}
+.cover {
+  display: block;
+  width: 100%;
+  max-height: 3.1in;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--rule);
+}
+.facts {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.6rem 0 0.7rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+/* Sans is narrower than mono, so all four contact links fit on one line. */
+.contact {
+  flex-wrap: nowrap;
+  gap: 0 1rem;
+  font: 9pt var(--sans);
+}
+.links .label {
+  color: var(--faint);
+}
+.stack {
+  margin: 0;
+  font-size: 8.5pt;
+  color: var(--graphite);
+}
+.body {
+  columns: 2;
+  column-gap: 0.3in;
+  font-size: 9pt;
+  line-height: 1.45;
+}
+.body h2 {
+  font: 600 8.5pt var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0.7rem 0 0.25rem;
+  break-after: avoid;
+}
+.body h2:first-child {
+  margin-top: 0;
+}
+.body p {
+  margin: 0 0 0.45rem;
+}
+/* Bullets are drawn, not typed: Chrome's PDF output can pick a different marker glyph per column. */
+.body ul {
+  margin: 0 0 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+.body li {
+  position: relative;
+  margin-bottom: 0.2rem;
+  padding-left: 0.85rem;
+}
+.body li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.body code {
+  font: 8pt var(--mono);
+}
+
+/* More projects: two-column cards */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25in;
+}
+.card {
+  break-inside: avoid;
+  border-top: 3px solid var(--accent);
+  padding-top: 0.45rem;
+}
+.thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 0.45rem;
+  background: var(--rule);
+}
+.card h3 {
+  font-size: 12pt;
+}
+.card .summary {
+  margin: 0.25rem 0 0.3rem;
+  font-size: 9pt;
+}
+.card .stack {
+  margin-bottom: 0.3rem;
+}
+.card .links {
+  font-size: 7.5pt;
+}
+
+/* Earlier projects */
+.archive li {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 9pt;
+}
+.archive a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media print {
+  html {
+    background: #fff;
+  }
+  .toolbar {
+    display: none;
+  }
+  .doc {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .featured {
+    break-before: page;
+    margin-top: 0;
+  }
+  .more {
+    break-before: page;
+  }
+  .more h2 {
+    margin-top: 0;
+  }
+  .featured .head,
+  .cover,
+  .archive li {
+    break-inside: avoid;
+  }
+}

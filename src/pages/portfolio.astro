@@ -1,0 +1,149 @@
+---
+/*
+ * The portfolio as a document. It is built from the same project collection as the site,
+ * and scripts/build-pdf.mjs prints it to /portfolio.pdf after every build, so the PDF
+ * always lists exactly the projects the site does.
+ */
+import '../styles/doc.css';
+import { Icon } from 'astro-icon/components';
+import DocFeatured from '../components/doc/DocFeatured.astro';
+import DocCard from '../components/doc/DocCard.astro';
+import { allProjects } from '../lib/projects';
+import { PORTFOLIO_PDF, SITE, shortUrl } from '../lib/portfolio';
+import { about, education, experience, profile, skills } from '../data/site';
+
+const all = await allProjects();
+const featured = all.filter((p) => p.data.tier === 'featured');
+const more = all.filter((p) => p.data.tier === 'more');
+const archive = all.filter((p) => p.data.tier === 'archive');
+
+const title = `${profile.name}: Portfolio`;
+const contact = [
+  { href: `${SITE}/`, text: shortUrl(SITE) },
+  { href: `mailto:${profile.email}`, text: profile.email },
+  { href: profile.github, text: shortUrl(profile.github) },
+  { href: profile.linkedin, text: shortUrl(profile.linkedin) },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta
+      name="description"
+      content={`${profile.name}'s projects in robotics, AI and simulation, as a printable document.`}
+    />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <nav class="toolbar" aria-label="Document">
+      <a href="/">
+        <Icon name="solar:arrow-left-linear" aria-hidden="true" /> Back to the site
+      </a>
+      <span class="actions">
+        <button type="button" data-print>
+          <Icon name="solar:printer-linear" aria-hidden="true" /> Print
+        </button>
+        <a class="primary" href={PORTFOLIO_PDF} download="Tarun Vadapalli - Portfolio.pdf">
+          <Icon name="solar:download-minimalistic-linear" aria-hidden="true" /> Download PDF
+        </a>
+      </span>
+    </nav>
+
+    <main class="doc">
+      <section class="intro">
+        <header class="masthead">
+          <h1>{profile.name}</h1>
+          <p class="tagline">
+            {education.degree}, {education.school} · {education.when}
+          </p>
+          <ul class="contact">
+            {contact.map((c) => (
+              <li>
+                <a href={c.href}>{c.text}</a>
+              </li>
+            ))}
+          </ul>
+        </header>
+
+        <h2>About</h2>
+        {about.map((para) => (
+          <p>{para}</p>
+        ))}
+
+        <h2>Experience</h2>
+        <ul class="roles">
+          {experience.map((e) => (
+            <li>
+              <strong>{e.role}</strong>, {e.org} <span class="when">{e.when}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2>Skills</h2>
+        <dl class="skills">
+          {skills.map((s) => (
+            <div>
+              <dt>{s.group}</dt>
+              <dd>{s.items.join(' · ')}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2>In this document</h2>
+        <ol class="toc">
+          {featured.map((p) => (
+            <li>
+              <a href={`#${p.id}`}>{p.data.title}</a> <span>{p.data.summary}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="also">
+          Then {more.length} more projects and {archive.length} earlier ones. Videos and live demos
+          are on each project's page at <a href={`${SITE}/`}>{shortUrl(SITE)}</a>.
+        </p>
+      </section>
+
+      <section class="featured-list" aria-label="Featured projects">
+        {featured.map((p) => (
+          <div id={p.id}>
+            <DocFeatured project={p} />
+          </div>
+        ))}
+      </section>
+
+      {more.length > 0 && (
+        <section class="more">
+          <h2>More projects</h2>
+          <div class="cards">
+            {more.map((p) => (
+              <DocCard project={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {archive.length > 0 && (
+        <section class="archive">
+          <h2>Earlier projects</h2>
+          <ul>
+            {archive.map((p) => (
+              <li>
+                <a href={`${SITE}/projects/${p.id}/`}>{p.data.title}</a>{' '}
+                <span class="when">{p.data.year}</span> {p.data.summary}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+
+    <script>
+      document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    </script>
+  </body>
+</html>

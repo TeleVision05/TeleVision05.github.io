@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import type { Project } from '../../lib/projects';
+import { coverFor } from '../../lib/media';
+import { docLinksFor } from '../../lib/portfolio';
+import { categories } from '../../data/site';
+import DocLinks from './DocLinks.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const cover = coverFor(project.id);
+---
+
+<article class:list={['featured', `axis-${categories[d.category].axis}`]}>
+  <header class="head">
+    <p class="meta">
+      {categories[d.category].name} · {d.year} · {d.status}
+    </p>
+    <h3>{d.title}</h3>
+    <p class="lead">{d.summary}</p>
+  </header>
+  {cover.image && <img class="cover" src={cover.image} alt={cover.alt} loading="eager" />}
+  <div class="facts">
+    <DocLinks links={docLinksFor(project)} />
+    <p class="stack">{d.stack.join(' · ')}</p>
+  </div>
+  <div class="body">
+    <Content />
+  </div>
+</article>
