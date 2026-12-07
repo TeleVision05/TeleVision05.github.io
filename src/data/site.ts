@@ -5,6 +5,12 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/tarun-vadapalli',
 };
 
+/** The About section, shared by the home page and the portfolio PDF. */
+export const about = [
+  "I'm a robotics engineering student at UC Riverside, graduating in 2028. I like work where software meets the physical world: cameras that measure things, simulations that have to obey physics, models that run on the device, and robots that have to move through the real world.",
+  "I started building a VR cricket game in 2021, and a lot of my projects still come back to cricket. Today I ship production code at Hemut, build VR and research 3D reconstruction at UCR's XCITE IDEA Lab, and spend the rest of my time on the projects here. I'm looking for AI, robotics and software engineering internships.",
+];
+
 export type Category = 'robotics' | 'ai' | 'simulation' | 'apps';
 
 // Accent colors follow the robotics axis convention (X red, Y green, Z blue), plus violet for AI.

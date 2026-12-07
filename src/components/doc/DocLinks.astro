@@ -1,0 +1,17 @@
+---
+import type { DocLink } from '../../lib/portfolio';
+
+interface Props {
+  links: DocLink[];
+}
+
+const { links } = Astro.props;
+---
+
+<ul class="links">
+  {links.map((l) => (
+    <li>
+      <span class="label">{l.label}</span> <a href={l.href}>{l.text}</a>
+    </li>
+  ))}
+</ul>

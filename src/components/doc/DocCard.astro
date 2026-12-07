@@ -1,0 +1,28 @@
+---
+import type { Project } from '../../lib/projects';
+import { coverFor } from '../../lib/media';
+import { docLinksFor } from '../../lib/portfolio';
+import { categories } from '../../data/site';
+import DocLinks from './DocLinks.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const cover = coverFor(project.id);
+---
+
+<article class:list={['card', `axis-${categories[d.category].axis}`]}>
+  {cover.image && <img class="thumb" src={cover.image} alt={cover.alt} loading="eager" />}
+  <div>
+    <p class="meta">
+      {categories[d.category].name} · {d.year} · {d.status}
+    </p>
+    <h3>{d.title}</h3>
+    <p class="summary">{d.summary}</p>
+    <p class="stack">{d.stack.join(' · ')}</p>
+    <DocLinks links={docLinksFor(project)} />
+  </div>
+</article>
